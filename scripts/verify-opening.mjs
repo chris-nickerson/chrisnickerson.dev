@@ -5,6 +5,16 @@ export const moduleURL =
   /\/(?:assets\/simulation-[^/]+\.js|src\/simulation\.ts)(?:\?|$)/;
 export const loadingScreen = (page) => page.locator(".loading-screen");
 
+async function expectUncovered(locator) {
+  const hit = await locator.evaluate((element) => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return element.contains(
+      document.elementFromPoint(x + width / 2, y + height / 2),
+    );
+  });
+  expect(hit, "another element covers the centre").toBe(true);
+}
+
 export async function verifyOpening(browser) {
   const noScript = await browser.newPage({ javaScriptEnabled: false });
   try {
@@ -83,20 +93,10 @@ export async function verifyOpening(browser) {
           width,
           height,
         });
-        // The portfolio reads over the art while the flight loads, and nothing covers its controls.
         await expect(page.locator(".introduction")).toBeVisible();
-        const about = page.getByRole("button", {
-          name: "Get to know me",
-          exact: true,
-        });
-        expect(
-          await about.evaluate((button) => {
-            const { x, y, width, height } = button.getBoundingClientRect();
-            return button.contains(
-              document.elementFromPoint(x + width / 2, y + height / 2),
-            );
-          }),
-        ).toBe(true);
+        await expectUncovered(
+          page.getByRole("button", { name: "Get to know me", exact: true }),
+        );
       }
       await page.emulateMedia({ reducedMotion: "no-preference" });
       const pixels = () =>

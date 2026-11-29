@@ -128,8 +128,6 @@ export class Simulation {
   private readonly cloudScene = new T.Scene();
   private screenScene = new T.Scene();
   private screenCamera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  /** Builds the flight in steps that hand the main thread back to the page between them,
-   * so the portfolio stays responsive while the inlet is generated and its shaders compile. */
   static async create(
     host: HTMLElement,
     reduced: boolean,
@@ -156,17 +154,7 @@ export class Simulation {
   }
   private async start() {
     const { signal } = this.lifetime;
-    // Startup hands the page the main thread, so the context can be lost before the flight is
-    // ready. Losing it stops the flight, and startup rejects at its next step.
-    this.renderer.domElement.addEventListener(
-      "webglcontextlost",
-      (event) => {
-        event.preventDefault();
-        this.stop();
-        window.dispatchEvent(new Event("world-context-lost"));
-      },
-      { signal },
-    );
+    this.stopOnContextLoss();
     try {
       const gl = this.renderer.getContext() as WebGL2RenderingContext;
       this.renderMetrics = new RenderMetrics(gl);
@@ -215,14 +203,14 @@ export class Simulation {
       );
       this.renderer.domElement.setAttribute("aria-hidden", "true");
       this.storage.refresh(this.watershed);
-      await this.nextStep();
+      await this.yieldUnlessStopped();
       this.aircraft = createAircraft(this.aircraftId);
       this.landingLight.position.set(-2.8, -0.6, -7.5);
       this.landingLight.target.position.set(0, -0.23, -1);
       this.landingLight.add(this.landingLight.target);
       this.aircraft.root.add(this.landingLight);
       this.hangar.set(this.aircraftId, this.aircraft);
-      await this.nextStep();
+      await this.yieldUnlessStopped();
       this.world = await createWorld(
         this.scene,
         this.low,
@@ -243,7 +231,7 @@ export class Simulation {
       this.migration = new Migration(this.world.wind, this.low);
       this.scene.add(this.migration.birds.mesh);
       if (this.migration.wakes) this.scene.add(this.migration.wakes.mesh);
-      await this.nextStep();
+      await this.yieldUnlessStopped();
       this.useEnvironment();
       this.scene.environmentIntensity = 0.8;
       new T.TextureLoader().load(
@@ -261,7 +249,7 @@ export class Simulation {
         },
       );
       this.scene.add(this.aircraft.root);
-      await this.nextStep();
+      await this.yieldUnlessStopped();
       this.landmarks = createPlaces(this.scene);
       this.rivers = createRivers(this.scene);
       this.weather = createWeather(this.cloudScene, this.low);
@@ -341,13 +329,23 @@ export class Simulation {
       this.ready = true;
       this.frame = requestAnimationFrame(this.animate);
     } catch (error) {
-      if (!signal.aborted) this.release();
+      this.release();
       this.renderer.forceContextLoss();
       throw error;
     }
   }
-  /** Hands the page the main thread, then ends startup if the flight stopped meanwhile. */
-  private async nextStep(delay?: number) {
+  private stopOnContextLoss() {
+    this.renderer.domElement.addEventListener(
+      "webglcontextlost",
+      (event) => {
+        event.preventDefault();
+        this.stop();
+        window.dispatchEvent(new Event("world-context-lost"));
+      },
+      { signal: this.lifetime.signal },
+    );
+  }
+  private async yieldUnlessStopped(delay?: number) {
     await (delay === undefined
       ? nextTask()
       : new Promise((resolve) => setTimeout(resolve, delay)));
@@ -370,7 +368,7 @@ export class Simulation {
         };
         programs.add(currentProgram);
       }
-      await this.nextStep();
+      await this.yieldUnlessStopped();
     };
     renderer.setRenderTarget(this.opaqueTarget);
     for (const shadows of [false, true]) {
@@ -387,7 +385,7 @@ export class Simulation {
       for (const program of programs)
         if (program.isReady()) programs.delete(program);
       if (!programs.size) return;
-      await this.nextStep(10);
+      await this.yieldUnlessStopped(10);
     }
   }
   selectAircraft(id: AircraftId) {
@@ -995,6 +993,7 @@ export class Simulation {
     this.save();
   }
   private release() {
+    if (this.lifetime.signal.aborted) return;
     this.lifetime.abort();
     this.releaseEnvironments();
     this.panorama?.dispose();

@@ -97,7 +97,6 @@ button[hidden],
     opacity 480ms ease-out,
     visibility 0s 480ms;
 }
-/* The eclipse stands in for the scene, under the scrim and the page, until the flight is ready. */
 .loading-screen {
   position: absolute;
   inset: 0;
