@@ -655,6 +655,7 @@ export class Simulation {
       surfaceMix: this.surfaceMix,
       mapMix: this.viewMix,
       rainRunActive: this.rainRun.active,
+      width: this.host.clientWidth,
       height: this.host.clientHeight,
       ease: instant
         ? 1

@@ -65,6 +65,7 @@ export class CameraFraming {
       surfaceMix,
       mapMix,
       rainRunActive,
+      width,
       height,
       ease,
     }: {
@@ -74,6 +75,7 @@ export class CameraFraming {
       surfaceMix: number;
       mapMix: number;
       rainRunActive: boolean;
+      width: number;
       height: number;
       ease: number;
     },
@@ -107,8 +109,7 @@ export class CameraFraming {
     );
     aim.applyAxisAngle(vertical, -heading).add(position);
     // The landscape test matches the phone strip media query in style.css.
-    const panelCoversAircraft =
-      portrait || (height <= 500 && this.camera.aspect * height <= 960);
+    const panelCoversAircraft = portrait || (height <= 500 && width <= 960);
     offset.set(position.x + 300, 0, position.z - 200);
     if (panelCoversAircraft) offset.add(mapPullback);
     aim.lerp(offset, mapMix);

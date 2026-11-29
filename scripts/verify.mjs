@@ -382,8 +382,8 @@ await run(
           ((1 - clip[1] / clip[3]) / 2) * innerHeight,
         ];
       };
-      // The route records a vertex every 0.8 s; check about the last ten seconds.
-      const recent = s.route.recent.slice(-36),
+      // The route records a vertex every 0.8 s; 13 span the last ten seconds.
+      const recent = s.route.recent.slice(-39),
         route = [];
       for (let i = 0; i < recent.length; i += 3)
         route.push(screen(...recent.slice(i, i + 3)));
