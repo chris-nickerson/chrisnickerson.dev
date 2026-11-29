@@ -24,19 +24,19 @@ import { shoreline } from "./shore";
 import { places } from "./places";
 import { createInletSky } from "./inlet-sky";
 import { waterFragment, waterVertex } from "./shaders";
+import { nextTask } from "./startup";
 
 export async function createWorld(
   scene: T.Scene,
   low: boolean,
   hydrology: Watershed,
   seed: number,
-  pause: () => Promise<void>,
 ) {
   const sun = inletSun;
   scene.add(createHeadwall(sun, low));
   scene.fog = new T.FogExp2(0x9ba8af, 0.000024);
   const { map: landscape, wind } = landscapeMap(sun, seed);
-  await pause();
+  await nextTask();
   const hemi = new T.HemisphereLight(0xc1d5e8, 0x42574c, 1.02);
   hemi.position.set(-0.62, 1, 0.25);
   scene.add(hemi);
@@ -108,9 +108,9 @@ export async function createWorld(
   const positions = geometry.getAttribute("position");
   for (let i = 0; i < positions.count; i++) {
     positions.setY(i, terrainHeight(positions.getX(i), positions.getZ(i)));
-    if (i % 65536 === 65535) await pause();
+    if (i % 65536 === 65535) await nextTask();
   }
-  await pause();
+  await nextTask();
   const shelter = cirqueShelter(
     positions,
     geometry.parameters.widthSegments + 1,
@@ -121,7 +121,7 @@ export async function createWorld(
   scene.add(terrain);
   const coast = shoreline(geometry, detailCenter, detailRadius);
   scene.add(coast);
-  await pause();
+  await nextTask();
   // Far ranges continue beyond the simulation domain, making the inlet feel enclosed in a continent.
   const farGeo = new T.PlaneGeometry(42000, 42000, 170, 170);
   farGeo.rotateX(-Math.PI / 2);
@@ -145,7 +145,7 @@ export async function createWorld(
   farGeo.computeVertexNormals();
   const far = new T.Mesh(farGeo, material);
   scene.add(far);
-  await pause();
+  await nextTask();
   // Spatial batches let every camera (including reflections and shadows) reject unseen forest.
   const random = seededRandom(937);
   const treeCount = low ? 22000 : 82000;
@@ -165,13 +165,13 @@ export async function createWorld(
       Math.abs(terrainHeight(x, z + 12) - y);
     if (random() > forestCover(x, z, y, slope / 17)) continue;
     locations.push({ x, y, z, h: 18 + random() * 23, r: 5 + random() * 6.5 });
-    if (locations.length % 8192 === 0) await pause();
+    if (locations.length % 8192 === 0) await nextTask();
   }
-  await pause();
+  await nextTask();
   const canopyShade = canopyFootprints(locations, sun);
-  await pause();
+  await nextTask();
   const { geometry: canopy, texture: treeTexture } = createCanopy();
-  await pause();
+  await nextTask();
   const treeMaterial = new T.MeshBasicMaterial({
     color: 0xffffff,
     map: treeTexture,
@@ -237,7 +237,7 @@ export async function createWorld(
   const forest: T.InstancedMesh[] = [];
   const forestLODs: T.LOD[] = [];
   const { geometry: nearCanopy, texture: branchTexture } = createNearCanopy();
-  await pause();
+  await nextTask();
   const nearMaterial = new T.MeshStandardMaterial({
     vertexColors: true,
     roughness: 1,
@@ -340,7 +340,7 @@ export async function createWorld(
   youngForest.instanceMatrix.setUsage(T.DynamicDrawUsage);
   youngForest.frustumCulled = false;
   scene.add(youngForest);
-  await pause();
+  await nextTask();
   youngForest.count = 0;
   let lastGrowth = -100;
   function updateGrowth(time: number, force = false) {
@@ -415,7 +415,7 @@ export async function createWorld(
     detailRadius.value = size * 0.5 - 0.2;
   }
   createShoreDetail(scene);
-  await pause();
+  await nextTask();
   const reflection = new T.WebGLRenderTarget(
     low ? 512 : 1024,
     low ? 256 : 512,

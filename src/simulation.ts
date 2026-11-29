@@ -34,7 +34,7 @@ export class Simulation {
   readonly presentation = new FlightPresentation();
   readonly watershed = new Watershed();
   readonly renderer: T.WebGLRenderer;
-  readonly renderMetrics: RenderMetrics;
+  renderMetrics!: RenderMetrics;
   readonly scene = new T.Scene();
   // Eight units preserves distant coast depth precision, well inside the chase-camera standoff.
   readonly camera = new T.PerspectiveCamera(49, 1, 8, 35000);
@@ -123,7 +123,7 @@ export class Simulation {
   private readonly landingLight = new T.SpotLight(0xffdba2, 0, 360, 0.22, 0.78);
   private environments = new Map<boolean, T.WebGLRenderTarget>();
   private panorama?: T.Texture;
-  private screenMaterial: T.ShaderMaterial;
+  private screenMaterial!: T.ShaderMaterial;
   private clearColor = new T.Color();
   private readonly cloudScene = new T.Scene();
   private screenScene = new T.Scene();
@@ -153,6 +153,8 @@ export class Simulation {
       alpha: false,
       powerPreference: "high-performance",
     });
+  }
+  private async start() {
     try {
       const gl = this.renderer.getContext() as WebGL2RenderingContext;
       this.renderMetrics = new RenderMetrics(gl);
@@ -201,16 +203,6 @@ export class Simulation {
       );
       this.renderer.domElement.setAttribute("aria-hidden", "true");
       this.storage.refresh(this.watershed);
-      this.screenUniforms = screenUniforms;
-    } catch (error) {
-      this.release();
-      this.renderer.forceContextLoss();
-      throw error;
-    }
-  }
-  private screenUniforms!: ConstructorParameters<typeof Shower>[2];
-  private async start() {
-    try {
       await nextTask();
       this.aircraft = createAircraft(this.aircraftId);
       this.landingLight.position.set(-2.8, -0.6, -7.5);
@@ -224,12 +216,11 @@ export class Simulation {
         this.low,
         this.watershed,
         this.seed,
-        nextTask,
       );
       this.shower = new Shower(
         inletSun,
         this.world.sunlight.color,
-        this.screenUniforms,
+        screenUniforms,
         () => {
           if (this.paused && !this.lifetime.signal.aborted) this.render();
         },
@@ -299,9 +290,9 @@ export class Simulation {
       this.resize();
       this.resetPresentation();
       this.updateCamera(1, true);
+      await this.compilePrograms();
       // Prepare the shadow framebuffer and landing material programs at startup.
       // Otherwise their allocation lands in the first frame after float contact.
-      await this.compilePrograms();
       this.render(true);
       this.host.append(this.renderer.domElement);
       const options = { signal: this.lifetime.signal };
@@ -352,19 +343,17 @@ export class Simulation {
       throw error;
     }
   }
-  /** Compiles the programs the first frames use before the first render, so the page keeps
-   * running while drivers with parallel compilation finish them. Three keys programs on the target
-   * (offscreen targets skip tone mapping) and on whether shadows are on, which the first render
-   * prepares for landing and later frames turn off at altitude, so both variants are compiled. */
+  /** Compiles the programs the first frames use without blocking the page, on drivers with
+   * parallel compilation. Three keys a program on its render target (offscreen targets skip tone
+   * mapping) and on whether shadows are on, which `render` turns off at altitude, so each scene is
+   * compiled into the target it draws into, the inlet with shadows both off and on. */
   private async compilePrograms() {
     const { renderer } = this;
-    const shadows = renderer.shadowMap.enabled;
     renderer.setRenderTarget(this.opaqueTarget);
-    for (const enabled of [true, false]) {
-      renderer.shadowMap.enabled = enabled;
+    for (const shadows of [false, true]) {
+      renderer.shadowMap.enabled = shadows;
       await renderer.compileAsync(this.scene, this.camera);
     }
-    renderer.shadowMap.enabled = shadows;
     renderer.setRenderTarget(this.cloudTarget);
     this.camera.layers.set(1);
     await renderer.compileAsync(this.cloudScene, this.camera);

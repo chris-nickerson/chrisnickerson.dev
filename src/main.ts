@@ -130,12 +130,8 @@ document.querySelectorAll<HTMLDialogElement>("dialog").forEach((dialog) => {
     if (dialogSession?.dialog === dialog && !dialog.open) closeDialog();
   });
 });
-function endLoading() {
-  document.documentElement.classList.remove("awaiting-flight");
-}
 $("skip").addEventListener("click", (event) => {
   event.preventDefault();
-  endLoading();
   openDialog("about");
   $("about-heading").focus();
 });
@@ -635,7 +631,7 @@ requestAnimationFrame(() =>
       console.error("The world could not start:", error);
       fallback();
     } finally {
-      endLoading();
+      document.documentElement.classList.remove("awaiting-flight");
     }
   }),
 );

@@ -97,12 +97,11 @@ button[hidden],
     opacity 480ms ease-out,
     visibility 0s 480ms;
 }
-/* The eclipse is a backdrop, not a gate: the page reads over it from the first paint, and the
-   flight (or, past the 8-second cap, its chart) dissolves in over it. */
+/* The eclipse stands in for the scene, under the scrim and the page, until the flight is ready. */
 .loading-screen {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   display: none;
   overflow: hidden;
   background: #0c1823;
@@ -115,7 +114,7 @@ button[hidden],
   pointer-events: none;
   animation: eclipse-departure 440ms cubic-bezier(.32, 0, .25, 1) both;
 }
-.loading-screen[inert] ~ .flight-ready #fallback {
+.flight-ready > .loading-screen[inert] ~ #fallback {
   transition: none;
 }
 @keyframes eclipse-departure {
@@ -129,14 +128,6 @@ button[hidden],
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-#scene,
-#fallback {
-  transition: opacity 440ms cubic-bezier(.32, 0, .25, 1);
-}
-.awaiting-flight #scene,
-.awaiting-flight #fallback {
-  opacity: 0;
 }
 .flight-chart {
   position: absolute;

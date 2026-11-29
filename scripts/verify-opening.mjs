@@ -3,7 +3,6 @@ import { previewURL } from "./browser-check.mjs";
 
 export const moduleURL =
   /\/(?:assets\/simulation-[^/]+\.js|src\/simulation\.ts)(?:\?|$)/;
-/** The eclipse art behind the page while the flight starts. It is decorative, not a status. */
 export const loadingScreen = (page) => page.locator(".loading-screen");
 
 export async function verifyOpening(browser) {
@@ -252,7 +251,7 @@ export async function verifyOpening(browser) {
     await expect(skipping.locator("#skip")).toBeFocused();
     await skipping.keyboard.press("Enter");
     await expect(skipping.locator("#about-heading")).toBeFocused();
-    await expect(loadingScreen(skipping)).toBeHidden();
+    await expect(loadingScreen(skipping)).toBeVisible();
   } finally {
     await skipping.close();
   }
