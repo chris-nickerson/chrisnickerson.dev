@@ -365,7 +365,10 @@ export async function verifyNightFlight(browser, viewport) {
     await page.goto(new URL("?seed=42", previewURL).href, {
       waitUntil: "networkidle",
     });
-    await page.waitForFunction(() => window.__AFTER_RAIN__?.stats().skyReady);
+    await page.waitForFunction(() => {
+      const stats = window.__AFTER_RAIN__?.stats();
+      return stats?.skyReady && stats.rainbow.ready;
+    });
     const night = page.getByRole("button", {
       name: "Night flight",
       exact: true,
