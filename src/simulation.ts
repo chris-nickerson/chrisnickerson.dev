@@ -8,7 +8,8 @@ import { flightSeed } from "./valley-wind";
 import * as T from "three";
 import { FlightPresentation } from "./flight-presentation";
 import { RenderMetrics } from "./render-metrics";
-import { compositeFragment } from "./composite";
+import { compositeFragment, screenVertex } from "./composite";
+import { Shower } from "./shower";
 import { Flight, type FlightInput } from "./flight";
 import { SAVE_KEY, Watershed, GRID } from "./hydrology";
 import { createWorld } from "./world";
@@ -46,6 +47,7 @@ export class Simulation {
   readonly weather: ReturnType<typeof createWeather>;
   readonly runoff: Runoff;
   readonly world: ReturnType<typeof createWorld>;
+  readonly shower: Shower;
   aircraft: ReturnType<typeof createAircraft>;
   private readonly hangar = new Map<
     AircraftId,
@@ -168,22 +170,22 @@ export class Simulation {
       this.renderer.toneMappingExposure = 0.94;
       this.basePixelRatio = Math.min(devicePixelRatio, this.low ? 1.35 : 1.6);
       this.renderer.setPixelRatio(this.basePixelRatio);
+      const screenUniforms = {
+        uImage: { value: this.opaqueTarget.texture },
+        uClouds: { value: this.cloudTarget.texture },
+        uDepth: { value: this.opaqueTarget.depthTexture },
+        uCloudSize: { value: new T.Vector2() },
+        uNearFar: { value: new T.Vector2(this.camera.near, this.camera.far) },
+        uProjectionInverse: { value: this.camera.projectionMatrixInverse },
+        uCameraWorld: { value: this.camera.matrixWorld },
+        uCamera: { value: this.camera.position },
+        uSun: { value: inletSun },
+        uNight: { value: 0 },
+        uTime: { value: 0 },
+      };
       const screenMaterial = (this.screenMaterial = new T.ShaderMaterial({
-        uniforms: {
-          uImage: { value: this.opaqueTarget.texture },
-          uClouds: { value: this.cloudTarget.texture },
-          uDepth: { value: this.opaqueTarget.depthTexture },
-          uCloudSize: { value: new T.Vector2() },
-          uNearFar: { value: new T.Vector2(this.camera.near, this.camera.far) },
-          uProjectionInverse: { value: this.camera.projectionMatrixInverse },
-          uCameraWorld: { value: this.camera.matrixWorld },
-          uCamera: { value: this.camera.position },
-          uSun: { value: inletSun },
-          uNight: { value: 0 },
-          uTime: { value: 0 },
-        },
-        vertexShader:
-          "uniform mat4 uProjectionInverse,uCameraWorld;varying vec2 vUv;varying vec3 vRay;void main(){vUv=uv;vRay=mat3(uCameraWorld)*(uProjectionInverse*vec4(position.xy,1.,1.)).xyz;gl_Position=vec4(position.xy,0.,1.);}",
+        uniforms: screenUniforms,
+        vertexShader: screenVertex,
         fragmentShader: compositeFragment,
         depthTest: false,
         depthWrite: false,
@@ -194,6 +196,15 @@ export class Simulation {
       this.renderer.domElement.setAttribute("aria-hidden", "true");
       this.storage.refresh(this.watershed);
       this.world = createWorld(this.scene, this.low, this.watershed, this.seed);
+      this.shower = new Shower(
+        inletSun,
+        this.world.sunlight.color,
+        screenUniforms,
+        () => {
+          if (this.paused && !this.lifetime.signal.aborted) this.render();
+        },
+      );
+      Object.assign(this.world.water.material.uniforms, this.shower.uniforms);
       this.flight.valley = this.world.wind;
       this.flight.enterInlet(inletRoute(this.seed).start);
       this.migration = new Migration(this.world.wind, this.low);
@@ -219,6 +230,7 @@ export class Simulation {
       this.landmarks = createPlaces(this.scene);
       this.rivers = createRivers(this.scene);
       this.weather = createWeather(this.cloudScene, this.low);
+      this.cloudScene.add(this.shower.mesh);
       this.runoff = new Runoff(this.scene);
       this.groves = createGroves(this.scene, this.rainRun);
       this.surfaceSpray = new SurfaceSpray(this.scene);
@@ -450,6 +462,8 @@ export class Simulation {
   setPaused(value: boolean) {
     this.paused = value;
     this.last = 0;
+    // Redraw the frame that stays on screen, so a bow caught mid-fade settles in full.
+    if (value && this.ready && !this.lifetime.signal.aborted) this.render();
   }
   setPilot(value: boolean) {
     this.flight.assisted = !value;
@@ -666,6 +680,13 @@ export class Simulation {
     this.rivers.update(visualTime, this.watershed.delivered);
     this.landmarks.update(visualTime, this.presentation.position);
     this.weather.update(visualTime, 0);
+    this.shower.update(
+      visualTime,
+      this.camera.position,
+      this.viewMix,
+      this.paused,
+      this.night,
+    );
     if (
       this.frames % (this.low || this.quality === "low" ? 3 : 2) === 0 ||
       this.paused
@@ -679,7 +700,7 @@ export class Simulation {
       this.cloudTarget.width,
       this.cloudTarget.height,
     );
-    // Transparent cloud radiance is accumulated at its own resolution, then
+    // Transparent cloud and shower radiance is accumulated at its own resolution, then
     // reconstructed against the full-resolution scene depth in the composite.
     const alpha = this.renderer.getClearAlpha();
     this.renderer.getClearColor(this.clearColor);
@@ -837,6 +858,7 @@ export class Simulation {
       antialiasSamples: this.opaqueTarget.samples,
       rendering: this.renderMetrics.stats(),
       cloudResolution: [this.cloudTarget.width, this.cloudTarget.height],
+      rainbow: this.shower.stats((p) => this.project(p), this.camera.position),
       trees: this.world.treeCount,
       headwaters: this.rivers.count,
       rainRun: this.rainRun.stats(),

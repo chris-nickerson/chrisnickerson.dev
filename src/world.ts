@@ -405,7 +405,7 @@ export function createWorld(
   const reflection = new T.WebGLRenderTarget(
     low ? 512 : 1024,
     low ? 256 : 512,
-    { type: T.HalfFloatType },
+    { type: T.HalfFloatType, depthTexture: new T.DepthTexture(1, 1) },
   );
   const waterMat = new T.ShaderMaterial({
     vertexShader: waterVertex,
@@ -420,6 +420,8 @@ export function createWorld(
       uNight: night,
       uMoon: { value: inletMoon },
       uReflection: { value: reflection.texture },
+      uReflectionDepth: { value: reflection.depthTexture },
+      uReflectionInverse: { value: new T.Matrix4() },
       uSun: { value: sun },
       uTextureMatrix: { value: new T.Matrix4() },
       uReflectReady: { value: 0 },
@@ -475,6 +477,12 @@ export function createWorld(
       .multiply(reflectedCamera.projectionMatrix)
       .multiply(reflectedCamera.matrixWorldInverse);
     waterMat.uniforms.uTextureMatrix.value.copy(texMatrix);
+    waterMat.uniforms.uReflectionInverse.value
+      .multiplyMatrices(
+        reflectedCamera.projectionMatrix,
+        reflectedCamera.matrixWorldInverse,
+      )
+      .invert();
     const previous = renderer.getRenderTarget();
     water.visible = false;
     renderer.setRenderTarget(reflection);

@@ -1,26 +1,41 @@
 import { stormOpening } from "./atmosphere";
 
-/** Clouds stay linear and premultiplied until this one display transform.
- * Four depth-aware taps reject low-resolution cloud samples across silhouettes.
+/** Optical depth of the valley haze along `delta` from a viewer at `height`.
+ * An analytic integral through a height-dependent atmosphere, stable for horizontal rays. */
+export const hazeGLSL = `
+float hazeDepth(vec3 delta,float height){
+ float h=clamp(delta.y/520.,-24.,24.);
+ float integral=abs(h)<.01?1.-h*.5:(1.-exp(-h))/h;
+ return length(delta)*.000095*exp(-max(0.,height)/520.)*integral;
+}`;
+
+/** Full-screen passes over the scene: `vRay` is the view ray scaled to unit view depth,
+ * so scene depth only has to be linearised to reach the surface. */
+export const screenVertex = `uniform mat4 uProjectionInverse,uCameraWorld;varying vec2 vUv;varying vec3 vRay;void main(){vUv=uv;vRay=mat3(uCameraWorld)*(uProjectionInverse*vec4(position.xy,1.,1.)).xyz;gl_Position=vec4(position.xy,0.,1.);}`;
+
+/** Linear view depth from a sample of the scene depth texture. */
+export const viewDepthGLSL = `
+uniform vec2 uNearFar;
+float viewDepth(float d){return uNearFar.x*uNearFar.y/(uNearFar.y-d*(uNearFar.y-uNearFar.x));}`;
+
+/** Clouds, the shower and its bow stay linear and premultiplied until this one display transform.
+ * Four depth-aware taps reject low-resolution samples across silhouettes.
  */
 export const compositeFragment = `
 uniform float uNight,uTime;
 uniform vec3 uSun;
 ${stormOpening}
 uniform sampler2D uImage,uClouds,uDepth;
-uniform vec2 uCloudSize,uNearFar;
-uniform mat4 uProjectionInverse,uCameraWorld;
+uniform vec2 uCloudSize;
 uniform vec3 uCamera;
 varying vec2 vUv;varying vec3 vRay;
-float viewDepth(float d){return uNearFar.x*uNearFar.y/(uNearFar.y-d*(uNearFar.y-uNearFar.x));}
+${hazeGLSL}
+${viewDepthGLSL}
 void main(){
  float depth=texture2D(uDepth,vUv).r;
  vec3 c=texture2D(uImage,vUv).rgb;
  vec3 delta=vRay*viewDepth(depth);float distanceTo=length(delta);
- // Analytic integral through a height-dependent atmosphere. Stable for horizontal rays.
- float h=clamp(delta.y/520.,-24.,24.);
- float integral=abs(h)<.01?1.-h*.5:(1.-exp(-h))/h;
- float optical=distanceTo*.000095*exp(-max(0.,uCamera.y)/520.)*integral;
+ float optical=hazeDepth(delta,uCamera.y);
  vec3 ray=normalize(delta);
  float sunward=max(dot(ray,uSun),0.);
  vec3 haze=mix(vec3(.16,.26,.37),vec3(.55,.45,.38),pow(sunward,11.));
@@ -38,7 +53,8 @@ void main(){
    c+=vec3(.57,.36,.19)*scattered*(1.-uNight);
  }
  vec4 clouds=texture2D(uClouds,vUv);
- if(clouds.a>.001){
+ // The bow adds light without covering anything, so test its colour as well as coverage.
+ if(max(clouds.a,max(clouds.r,max(clouds.g,clouds.b)))>.001){
  vec2 pixel=vUv*uCloudSize-.5,base=floor(pixel),f=fract(pixel);
  clouds=vec4(0.);float total=0.;
  for(int y=0;y<2;y++)for(int x=0;x<2;x++){
