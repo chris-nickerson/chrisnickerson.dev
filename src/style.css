@@ -600,6 +600,10 @@ kbd {
 }
 .touch-controls {
   display: none;
+  /* A held stick or Spray is a long press. Mobile Safari would otherwise select the
+     label and open its Copy / Look Up menu over the controls. */
+  -webkit-user-select: none;
+  user-select: none;
 }
 .skip-link {
   position: fixed;
