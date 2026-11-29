@@ -291,6 +291,8 @@ export class Simulation {
       this.resetPresentation();
       this.updateCamera(1, true);
       await this.compilePrograms();
+      this.resize();
+      this.storage.refresh(this.watershed);
       // Prepare the shadow framebuffer and landing material programs at startup.
       // Otherwise their allocation lands in the first frame after float contact.
       this.render(true);
@@ -423,7 +425,7 @@ export class Simulation {
       this.cloudTarget.width,
       this.cloudTarget.height,
     );
-    if (this.paused) {
+    if (this.paused && this.ready) {
       if (sizeChanged) {
         this.viewMix = Number(this.map);
         this.updateCamera(0, true);

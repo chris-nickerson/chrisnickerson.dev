@@ -615,7 +615,8 @@ requestAnimationFrame(() =>
       );
       sim.onUpdate = updateUI;
       setFlightAvailable(true);
-      if (dialogSession) sim.setPaused(true);
+      if (dialogSession || (reduced.matches && !sim.paused))
+        sim.setPaused(true);
       updateUI();
       Object.assign(window, {
         __AFTER_RAIN__: {

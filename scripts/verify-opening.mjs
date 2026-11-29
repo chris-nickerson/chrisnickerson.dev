@@ -5,14 +5,26 @@ export const moduleURL =
   /\/(?:assets\/simulation-[^/]+\.js|src\/simulation\.ts)(?:\?|$)/;
 export const loadingScreen = (page) => page.locator(".loading-screen");
 
-async function expectUncovered(locator) {
-  const hit = await locator.evaluate((element) => {
-    const { x, y, width, height } = element.getBoundingClientRect();
-    return element.contains(
-      document.elementFromPoint(x + width / 2, y + height / 2),
-    );
+async function expectInFront(locator) {
+  const shown = () =>
+    locator.evaluate((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      let opacity = 1;
+      for (let node = element; node; node = node.parentElement)
+        opacity *= Number(getComputedStyle(node).opacity);
+      return {
+        opacity,
+        visibility: getComputedStyle(element).visibility,
+        onTop: element.contains(
+          document.elementFromPoint(x + width / 2, y + height / 2),
+        ),
+      };
+    });
+  await expect.poll(shown, { message: "hidden, faded or covered" }).toEqual({
+    opacity: 1,
+    visibility: "visible",
+    onTop: true,
   });
-  expect(hit, "another element covers the centre").toBe(true);
 }
 
 export async function verifyOpening(browser) {
@@ -94,7 +106,7 @@ export async function verifyOpening(browser) {
           height,
         });
         await expect(page.locator(".introduction")).toBeVisible();
-        await expectUncovered(
+        await expectInFront(
           page.getByRole("button", { name: "Get to know me", exact: true }),
         );
       }

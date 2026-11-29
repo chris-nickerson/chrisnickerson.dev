@@ -707,8 +707,8 @@ await run(
     const page = await ctx.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(previewURL, { waitUntil: "commit" });
     const start = Date.now();
-    await page.goto(previewURL);
     await expect(page.locator("#fallback-note")).toBeVisible();
     await expect(page.locator(".flight-chart")).toBeVisible();
     await expect(page.locator(".loading-screen")).toBeHidden();
