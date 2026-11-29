@@ -106,7 +106,7 @@ export async function verifyOpening(browser) {
           .toMatch(
             width < height ? /moonwater-portrait\.webp$/ : /moonwater\.webp$/,
           );
-        expect(await loading.boundingBox()).toEqual({
+        expect(await loading.locator("img").boundingBox()).toEqual({
           x: 0,
           y: 0,
           width,

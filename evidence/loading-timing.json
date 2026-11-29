@@ -89,5 +89,97 @@
       "longestTask": 181,
       "ready": 2456
     }
+  },
+  "coldBrowserTap": {
+    "revision": "8c2fe7a",
+    "method": "Same phone profile, but a new browser for every load so shader and HTTP caches start cold, as on a first visit. Seven loads per revision, alternating. tap: navigation to the pointerdown that Playwright's tap delivers to Get to know me as soon as it can be tapped. open: navigation to the places sheet open. tapToOpen: open minus tap.",
+    "samples": {
+      "base": [
+        {
+          "tap": 4002,
+          "open": 4126,
+          "tapToOpen": 125
+        },
+        {
+          "tap": 3292,
+          "open": 3412,
+          "tapToOpen": 120
+        },
+        {
+          "tap": 3301,
+          "open": 3395,
+          "tapToOpen": 94
+        },
+        {
+          "tap": 3075,
+          "open": 3180,
+          "tapToOpen": 105
+        },
+        {
+          "tap": 3189,
+          "open": 3312,
+          "tapToOpen": 123
+        },
+        {
+          "tap": 3300,
+          "open": 3394,
+          "tapToOpen": 94
+        },
+        {
+          "tap": 3028,
+          "open": 3116,
+          "tapToOpen": 88
+        }
+      ],
+      "candidate": [
+        {
+          "tap": 956,
+          "open": 1081,
+          "tapToOpen": 125
+        },
+        {
+          "tap": 572,
+          "open": 659,
+          "tapToOpen": 88
+        },
+        {
+          "tap": 492,
+          "open": 563,
+          "tapToOpen": 71
+        },
+        {
+          "tap": 557,
+          "open": 606,
+          "tapToOpen": 49
+        },
+        {
+          "tap": 590,
+          "open": 716,
+          "tapToOpen": 125
+        },
+        {
+          "tap": 578,
+          "open": 678,
+          "tapToOpen": 100
+        },
+        {
+          "tap": 473,
+          "open": 540,
+          "tapToOpen": 67
+        }
+      ]
+    },
+    "medians": {
+      "base": {
+        "tap": 3292,
+        "open": 3394,
+        "tapToOpen": 105
+      },
+      "candidate": {
+        "tap": 572,
+        "open": 659,
+        "tapToOpen": 88
+      }
+    }
   }
 }
