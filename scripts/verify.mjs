@@ -471,6 +471,8 @@ await run(
     });
     await page.goto(`${previewURL}?seed=42`);
     await ready(page);
+    // The storm panorama arrives on its own and redraws the paused frame; let it land before the baseline.
+    await page.waitForFunction(() => window.__AFTER_RAIN__.stats().skyReady);
     // 1300 px of drag turns the camera 2.9 radians, from the clearing toward the antisolar point.
     await page.mouse.move(100, 450);
     await page.mouse.down();

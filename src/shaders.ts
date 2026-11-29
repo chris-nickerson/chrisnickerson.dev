@@ -215,7 +215,8 @@ void main() {
     + texture2D(uReflection,clamp(uv + blur,.002,.998)).rgb*.2
     + texture2D(uReflection,clamp(uv + vec2(.49,-1.3)*blur,.002,.998)).rgb*.2
     + texture2D(uReflection,clamp(uv + vec2(-1.49,.3)*blur,.002,.998)).rgb*.2;
-  // The inlet mirrors the shower and its bow along the same bent ray as the reflection image.
+  // The inlet mirrors the shower and its bow along a ray bent by the same fraction as the reflection
+  // image. The image bends after projection and this ray before it, so the two can differ by a pixel or two.
   // Skipped where the surface reflects too little to show it.
   if (uRainbowStrength > 0. && fresnel > .03) {
     vec3 rd = normalize(reflect(-view,vec3(0.,1.,0.)) + bendRay*bend);
