@@ -335,6 +335,9 @@ export class Simulation {
   resize = () => {
     const w = this.host.clientWidth,
       h = this.host.clientHeight;
+    const sizeChanged = !this.renderer
+      .getSize(new T.Vector2())
+      .equals(new T.Vector2(w, h));
     this.camera.aspect = w / h;
     this.camera.fov = w < 600 ? 62 : 49;
     this.camera.updateProjectionMatrix();
@@ -351,7 +354,13 @@ export class Simulation {
       this.cloudTarget.width,
       this.cloudTarget.height,
     );
-    if (this.paused) this.render();
+    if (this.paused) {
+      if (sizeChanged) {
+        this.viewMix = Number(this.map);
+        this.updateCamera(0, true);
+      }
+      this.render();
+    }
   };
   private pointerDown = (e: PointerEvent) => {
     if (e.button !== 0 || this.dragPointer !== undefined) return;
@@ -877,6 +886,19 @@ export class Simulation {
         dragging: this.dragPointer !== undefined,
       },
       aircraftBounds: this.aircraftBounds(),
+      camera: {
+        view: this.camera.matrixWorldInverse.toArray(),
+        projection: this.camera.projectionMatrix.toArray(),
+      },
+      route: {
+        visible: this.route.visible,
+        recent: Array.from(
+          this.routePoints.subarray(
+            Math.max(0, this.routeCount - 16) * 3,
+            this.routeCount * 3,
+          ),
+        ),
+      },
       arrival: this.arrival
         ? { place: this.arrival.place, stage: this.arrival.stage }
         : null,

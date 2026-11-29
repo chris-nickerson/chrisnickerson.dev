@@ -4,6 +4,8 @@ import type { Arrival } from "./arrival";
 import { places } from "./places";
 
 const vertical = new Vector3(0, 1, 0);
+const mapOffset = new Vector3(800, 3600, 2500);
+const mapPullback = new Vector3(mapOffset.x, 0, mapOffset.z).setLength(1200);
 
 export class CameraFraming {
   private readonly eye = new Vector3();
@@ -104,8 +106,13 @@ export class CameraFraming {
       Math.max(surfaceMix, clamp((tilt - 0.12) / 0.35, 0, 1)),
     );
     aim.applyAxisAngle(vertical, -heading).add(position);
-    eye.lerp(offset.set(position.x + 1100, 3600, position.z + 2300), mapMix);
-    aim.lerp(offset.set(position.x + 300, 0, position.z - 200), mapMix);
+    // The landscape test matches the phone strip media query in style.css.
+    const panelCoversAircraft =
+      portrait || (height <= 500 && this.camera.aspect * height <= 960);
+    offset.set(position.x + 300, 0, position.z - 200);
+    if (panelCoversAircraft) offset.add(mapPullback);
+    aim.lerp(offset, mapMix);
+    eye.lerp(offset.add(mapOffset), mapMix);
     this.apply(ease);
   }
 
