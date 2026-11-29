@@ -99,6 +99,11 @@ for (const [width, height] of [
   expect(Math.abs(manual.look.yaw)).toBeGreaterThan(0.3);
   expect(Math.abs(manual.aircraftBounds.right)).toBeLessThan(0.95);
   expect(Math.abs(manual.aircraftBounds.left)).toBeLessThan(0.95);
+  // Holding Spray is a long press, so Safari must not select its label and open a text menu.
+  const sprayLabel = await page
+    .locator("#touch-water")
+    .evaluate((el) => getComputedStyle(el).webkitUserSelect);
+  expect(sprayLabel).toBe("none");
   results.push({
     width,
     height,
