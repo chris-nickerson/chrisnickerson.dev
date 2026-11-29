@@ -155,6 +155,18 @@ export class Simulation {
     });
   }
   private async start() {
+    const { signal } = this.lifetime;
+    // Startup hands the page the main thread, so the context can be lost before the flight is
+    // ready. Losing it stops the flight, and startup rejects at its next step.
+    this.renderer.domElement.addEventListener(
+      "webglcontextlost",
+      (event) => {
+        event.preventDefault();
+        this.stop();
+        window.dispatchEvent(new Event("world-context-lost"));
+      },
+      { signal },
+    );
     try {
       const gl = this.renderer.getContext() as WebGL2RenderingContext;
       this.renderMetrics = new RenderMetrics(gl);
@@ -203,14 +215,14 @@ export class Simulation {
       );
       this.renderer.domElement.setAttribute("aria-hidden", "true");
       this.storage.refresh(this.watershed);
-      await nextTask();
+      await this.nextStep();
       this.aircraft = createAircraft(this.aircraftId);
       this.landingLight.position.set(-2.8, -0.6, -7.5);
       this.landingLight.target.position.set(0, -0.23, -1);
       this.landingLight.add(this.landingLight.target);
       this.aircraft.root.add(this.landingLight);
       this.hangar.set(this.aircraftId, this.aircraft);
-      await nextTask();
+      await this.nextStep();
       this.world = await createWorld(
         this.scene,
         this.low,
@@ -222,7 +234,7 @@ export class Simulation {
         this.world.sunlight.color,
         screenUniforms,
         () => {
-          if (this.paused && !this.lifetime.signal.aborted) this.render();
+          if (this.paused && this.ready) this.render();
         },
       );
       Object.assign(this.world.water.material.uniforms, this.shower.uniforms);
@@ -231,7 +243,7 @@ export class Simulation {
       this.migration = new Migration(this.world.wind, this.low);
       this.scene.add(this.migration.birds.mesh);
       if (this.migration.wakes) this.scene.add(this.migration.wakes.mesh);
-      await nextTask();
+      await this.nextStep();
       this.useEnvironment();
       this.scene.environmentIntensity = 0.8;
       new T.TextureLoader().load(
@@ -245,11 +257,11 @@ export class Simulation {
           setInletSkyPanorama(this.world.sky, panorama);
           this.releaseEnvironments();
           this.useEnvironment();
-          if (this.paused) this.render();
+          if (this.paused && this.ready) this.render();
         },
       );
       this.scene.add(this.aircraft.root);
-      await nextTask();
+      await this.nextStep();
       this.landmarks = createPlaces(this.scene);
       this.rivers = createRivers(this.scene);
       this.weather = createWeather(this.cloudScene, this.low);
@@ -295,19 +307,10 @@ export class Simulation {
       // Otherwise their allocation lands in the first frame after float contact.
       this.render(true);
       this.host.append(this.renderer.domElement);
-      const options = { signal: this.lifetime.signal };
+      const options = { signal };
       this.host.addEventListener("pointerdown", this.pointerDown, options);
       this.host.addEventListener("dblclick", () => this.resetView(), options);
       window.addEventListener("resize", this.resize, options);
-      this.renderer.domElement.addEventListener(
-        "webglcontextlost",
-        (event) => {
-          event.preventDefault();
-          this.stop();
-          window.dispatchEvent(new Event("world-context-lost"));
-        },
-        options,
-      );
       document.addEventListener(
         "visibilitychange",
         () => {
@@ -338,28 +341,54 @@ export class Simulation {
       this.ready = true;
       this.frame = requestAnimationFrame(this.animate);
     } catch (error) {
-      this.release();
+      if (!signal.aborted) this.release();
       this.renderer.forceContextLoss();
       throw error;
     }
   }
+  /** Hands the page the main thread, then ends startup if the flight stopped meanwhile. */
+  private async nextStep(delay?: number) {
+    await (delay === undefined
+      ? nextTask()
+      : new Promise((resolve) => setTimeout(resolve, delay)));
+    this.lifetime.signal.throwIfAborted();
+  }
   /** Compiles the programs the first frames use without blocking the page, on drivers with
    * parallel compilation. Three keys a program on its render target (offscreen targets skip tone
    * mapping) and on whether shadows are on, which `render` turns off at altitude, so each scene is
-   * compiled into the target it draws into, the inlet with shadows both off and on. */
+   * compiled into the target it draws into, the inlet with shadows both off and on. The wait
+   * polls here rather than in `compileAsync`, whose timer outlives a lost context and the
+   * renderer disposed with it. */
   private async compilePrograms() {
     const { renderer } = this;
+    type Program = { isReady(): boolean };
+    const programs = new Set<Program>();
+    const compile = async (scene: T.Scene, camera: T.Camera) => {
+      for (const material of renderer.compile(scene, camera)) {
+        const { currentProgram } = renderer.properties.get(material) as {
+          currentProgram: Program;
+        };
+        programs.add(currentProgram);
+      }
+      await this.nextStep();
+    };
     renderer.setRenderTarget(this.opaqueTarget);
     for (const shadows of [false, true]) {
       renderer.shadowMap.enabled = shadows;
-      await renderer.compileAsync(this.scene, this.camera);
+      await compile(this.scene, this.camera);
     }
     renderer.setRenderTarget(this.cloudTarget);
     this.camera.layers.set(1);
-    await renderer.compileAsync(this.cloudScene, this.camera);
+    await compile(this.cloudScene, this.camera);
     this.camera.layers.set(0);
     renderer.setRenderTarget(null);
-    await renderer.compileAsync(this.screenScene, this.screenCamera);
+    await compile(this.screenScene, this.screenCamera);
+    for (;;) {
+      for (const program of programs)
+        if (program.isReady()) programs.delete(program);
+      if (!programs.size) return;
+      await this.nextStep(10);
+    }
   }
   selectAircraft(id: AircraftId) {
     if (id === this.aircraftId) return;

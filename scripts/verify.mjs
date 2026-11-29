@@ -689,6 +689,40 @@ await run("storage denied: world remains usable", async () => {
   await ctx.close();
   return { graceful: true };
 });
+await run(
+  "lost GPU context while the flight starts: chart and profile",
+  async () => {
+    const ctx = await context();
+    await ctx.addInitScript(() => {
+      const getContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...options) {
+        const gl = getContext.call(this, type, ...options);
+        if (type === "webgl2")
+          setTimeout(() =>
+            gl?.getExtension("WEBGL_lose_context")?.loseContext(),
+          );
+        return gl;
+      };
+    });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const start = Date.now();
+    await page.goto(previewURL);
+    await expect(page.locator("#fallback-note")).toBeVisible();
+    await expect(page.locator(".flight-chart")).toBeVisible();
+    await expect(page.locator(".loading-screen")).toBeHidden();
+    const settledMs = Date.now() - start;
+    expect(settledMs, "the chart waited for the eight-second cap").toBeLessThan(
+      7000,
+    );
+    await expect(page.locator("#scene canvas")).toHaveCount(0);
+    await expect(page.locator('[data-visit="memory"]')).toBeDisabled();
+    expect(errors).toEqual([]);
+    await ctx.close();
+    return { settledMs };
+  },
+);
 await run("lost GPU context: illustration and biography survive", async () => {
   const ctx = await context();
   const page = await ctx.newPage();
