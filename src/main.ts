@@ -606,7 +606,7 @@ requestAnimationFrame(() =>
         return;
       }
       const { Simulation } = await import("./simulation");
-      const started = new Simulation(
+      const started = await Simulation.create(
         $("scene"),
         reduced.matches,
         chosenAircraft,

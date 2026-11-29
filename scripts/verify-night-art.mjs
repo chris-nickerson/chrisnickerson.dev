@@ -26,7 +26,7 @@ try {
     const host = document.createElement("div");
     host.style.cssText = "position:fixed;inset:0";
     document.body.append(host);
-    const sim = new Simulation(host, true);
+    const sim = await Simulation.create(host, true);
     cancelAnimationFrame(sim.frame);
     window.nightArt = sim;
   }, module.url());

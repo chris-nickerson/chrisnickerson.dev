@@ -138,7 +138,7 @@ await run(
     await page.goto(previewURL);
     await ready(page);
     const readyMs = Date.now() - start;
-    await expect(loadingScreen(page)).toHaveCount(0);
+    await expect(loadingScreen(page)).toBeHidden();
     await page.waitForTimeout(2500);
     await shot(page, "final-desktop");
     const performance = await measure(page);

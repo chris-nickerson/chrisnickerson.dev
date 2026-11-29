@@ -25,7 +25,7 @@
     />
   </head>
   <body>
-    <div class="loading-screen" role="status">
+    <div class="loading-screen" aria-hidden="true">
       <template>
         <picture aria-hidden="true">
           <source media="(orientation: portrait)" srcset="./images/moonwater-portrait.webp" />
@@ -39,7 +39,6 @@
         }
       </script>
       <canvas aria-hidden="true"></canvas>
-      <span>Loading</span>
     </div>
     <a class="skip-link" href="#about-heading" id="skip">About Chris</a>
     <main

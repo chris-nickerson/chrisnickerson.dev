@@ -97,13 +97,14 @@ button[hidden],
     opacity 480ms ease-out,
     visibility 0s 480ms;
 }
+/* The eclipse is a backdrop, not a gate: the page reads over it from the first paint, and the
+   flight (or, past the 8-second cap, its chart) dissolves in over it. */
 .loading-screen {
   position: fixed;
   inset: 0;
-  z-index: 9;
+  z-index: 0;
   display: none;
   overflow: hidden;
-  color: #f2dfbd;
   background: #0c1823;
 }
 .awaiting-flight .loading-screen {
@@ -129,16 +130,13 @@ button[hidden],
   height: 100%;
   object-fit: cover;
 }
-.loading-screen span {
-  position: absolute;
-  inset: 74% 0 auto;
-  text-align: center;
-  font: italic clamp(38px, 4.3vw, 70px) / 1 Georgia, serif;
-  letter-spacing: -0.055em;
-  text-shadow: 0 2px 14px #03101a;
+#scene,
+#fallback {
+  transition: opacity 440ms cubic-bezier(.32, 0, .25, 1);
 }
-.awaiting-flight #experience {
-  visibility: hidden;
+.awaiting-flight #scene,
+.awaiting-flight #fallback {
+  opacity: 0;
 }
 .flight-chart {
   position: absolute;

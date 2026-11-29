@@ -4,7 +4,7 @@ const host = document.createElement("div");
 document.body.style.margin = "0";
 host.style.cssText = "width:100vw;height:100vh";
 document.body.append(host);
-const sim: any = new Simulation(host, false);
+const sim: any = await Simulation.create(host, false);
 cancelAnimationFrame(sim.frame);
 let clock = 1000;
 function frames(hz: number, count: number) {

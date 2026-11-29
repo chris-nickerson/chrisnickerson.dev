@@ -13,6 +13,7 @@ import { Shower } from "./shower";
 import { Flight, type FlightInput } from "./flight";
 import { SAVE_KEY, Watershed, GRID } from "./hydrology";
 import { createWorld } from "./world";
+import { nextTask } from "./startup";
 import { createAircraft } from "./aircraft";
 import type { AircraftId } from "./fleet";
 import { createWeather, Runoff } from "./weather";
@@ -28,7 +29,7 @@ export type Quality = "auto" | "high" | "low";
 
 export class Simulation {
   readonly seed = flightSeed(location.search, Math.random);
-  readonly migration: Migration;
+  migration!: Migration;
   readonly flight = new Flight();
   readonly presentation = new FlightPresentation();
   readonly watershed = new Watershed();
@@ -40,21 +41,21 @@ export class Simulation {
   readonly input: FlightInput = { roll: 0, pitch: 0, throttle: 0 };
   arrival?: Arrival;
   manualApproach?: PlaceId;
-  readonly surfaceSpray: SurfaceSpray;
-  readonly water: WaterRelease;
-  readonly landmarks: ReturnType<typeof createPlaces>;
-  readonly rivers: ReturnType<typeof createRivers>;
-  readonly weather: ReturnType<typeof createWeather>;
-  readonly runoff: Runoff;
-  readonly world: ReturnType<typeof createWorld>;
-  readonly shower: Shower;
-  aircraft: ReturnType<typeof createAircraft>;
+  surfaceSpray!: SurfaceSpray;
+  water!: WaterRelease;
+  landmarks!: ReturnType<typeof createPlaces>;
+  rivers!: ReturnType<typeof createRivers>;
+  weather!: ReturnType<typeof createWeather>;
+  runoff!: Runoff;
+  world!: Awaited<ReturnType<typeof createWorld>>;
+  shower!: Shower;
+  aircraft!: ReturnType<typeof createAircraft>;
   private readonly hangar = new Map<
     AircraftId,
     ReturnType<typeof createAircraft>
   >();
   readonly rainRun = new RainRun();
-  readonly groves: ReturnType<typeof createGroves>;
+  groves!: ReturnType<typeof createGroves>;
   paused = false;
   night = false;
   map = false;
@@ -104,11 +105,11 @@ export class Simulation {
   private orbitVelocity = 0;
   private surfaceMix = 0;
   private readonly adaptiveQuality = new AdaptiveQuality();
-  private route: T.Line;
+  private route!: T.Line;
   private routePoints = new Float32Array(6000 * 3);
   private routeCount = 0;
   private routeClock = 0;
-  private marker: T.Mesh;
+  private marker!: T.Mesh;
   private viewMix = 0;
   private basePixelRatio = 1;
   private opaqueTarget = new T.WebGLRenderTarget(1, 1, {
@@ -127,17 +128,22 @@ export class Simulation {
   private readonly cloudScene = new T.Scene();
   private screenScene = new T.Scene();
   private screenCamera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  constructor(
+  /** Builds the flight in steps that hand the main thread back to the page between them,
+   * so the portfolio stays responsive while the inlet is generated and its shaders compile. */
+  static async create(
+    host: HTMLElement,
+    reduced: boolean,
+    aircraftId: AircraftId = "survey",
+  ) {
+    const simulation = new Simulation(host, reduced, aircraftId);
+    await simulation.start();
+    return simulation;
+  }
+  private constructor(
     private host: HTMLElement,
     reduced: boolean,
     public aircraftId: AircraftId = "survey",
   ) {
-    this.aircraft = createAircraft(aircraftId);
-    this.landingLight.position.set(-2.8, -0.6, -7.5);
-    this.landingLight.target.position.set(0, -0.23, -1);
-    this.landingLight.add(this.landingLight.target);
-    this.aircraft.root.add(this.landingLight);
-    this.hangar.set(aircraftId, this.aircraft);
     this.low =
       matchMedia("(max-width: 700px)").matches ||
       (navigator.hardwareConcurrency || 8) <= 4;
@@ -195,11 +201,35 @@ export class Simulation {
       );
       this.renderer.domElement.setAttribute("aria-hidden", "true");
       this.storage.refresh(this.watershed);
-      this.world = createWorld(this.scene, this.low, this.watershed, this.seed);
+      this.screenUniforms = screenUniforms;
+    } catch (error) {
+      this.release();
+      this.renderer.forceContextLoss();
+      throw error;
+    }
+  }
+  private screenUniforms!: ConstructorParameters<typeof Shower>[2];
+  private async start() {
+    try {
+      await nextTask();
+      this.aircraft = createAircraft(this.aircraftId);
+      this.landingLight.position.set(-2.8, -0.6, -7.5);
+      this.landingLight.target.position.set(0, -0.23, -1);
+      this.landingLight.add(this.landingLight.target);
+      this.aircraft.root.add(this.landingLight);
+      this.hangar.set(this.aircraftId, this.aircraft);
+      await nextTask();
+      this.world = await createWorld(
+        this.scene,
+        this.low,
+        this.watershed,
+        this.seed,
+        nextTask,
+      );
       this.shower = new Shower(
         inletSun,
         this.world.sunlight.color,
-        screenUniforms,
+        this.screenUniforms,
         () => {
           if (this.paused && !this.lifetime.signal.aborted) this.render();
         },
@@ -210,6 +240,7 @@ export class Simulation {
       this.migration = new Migration(this.world.wind, this.low);
       this.scene.add(this.migration.birds.mesh);
       if (this.migration.wakes) this.scene.add(this.migration.wakes.mesh);
+      await nextTask();
       this.useEnvironment();
       this.scene.environmentIntensity = 0.8;
       new T.TextureLoader().load(
@@ -227,6 +258,7 @@ export class Simulation {
         },
       );
       this.scene.add(this.aircraft.root);
+      await nextTask();
       this.landmarks = createPlaces(this.scene);
       this.rivers = createRivers(this.scene);
       this.weather = createWeather(this.cloudScene, this.low);
@@ -269,6 +301,7 @@ export class Simulation {
       this.updateCamera(1, true);
       // Prepare the shadow framebuffer and landing material programs at startup.
       // Otherwise their allocation lands in the first frame after float contact.
+      await this.compilePrograms();
       this.render(true);
       this.host.append(this.renderer.domElement);
       const options = { signal: this.lifetime.signal };
@@ -318,6 +351,26 @@ export class Simulation {
       this.renderer.forceContextLoss();
       throw error;
     }
+  }
+  /** Compiles the programs the first frames use before the first render, so the page keeps
+   * running while drivers with parallel compilation finish them. Three keys programs on the target
+   * (offscreen targets skip tone mapping) and on whether shadows are on, which the first render
+   * prepares for landing and later frames turn off at altitude, so both variants are compiled. */
+  private async compilePrograms() {
+    const { renderer } = this;
+    const shadows = renderer.shadowMap.enabled;
+    renderer.setRenderTarget(this.opaqueTarget);
+    for (const enabled of [true, false]) {
+      renderer.shadowMap.enabled = enabled;
+      await renderer.compileAsync(this.scene, this.camera);
+    }
+    renderer.shadowMap.enabled = shadows;
+    renderer.setRenderTarget(this.cloudTarget);
+    this.camera.layers.set(1);
+    await renderer.compileAsync(this.cloudScene, this.camera);
+    this.camera.layers.set(0);
+    renderer.setRenderTarget(null);
+    await renderer.compileAsync(this.screenScene, this.screenCamera);
   }
   selectAircraft(id: AircraftId) {
     if (id === this.aircraftId) return;
