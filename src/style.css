@@ -1654,18 +1654,6 @@ html:not(.profile-ready) .introduction {
 .identity {
   text-shadow: 0 1px 3px rgba(5, 23, 25, 0.6);
 }
-@media (max-width: 560px) {
-  .watershed-panel {
-    max-width: calc(100% - 46px);
-    padding: 19px;
-  }
-  .map-metrics {
-    gap: 27px;
-  }
-  .watershed-panel h2 {
-    font-size: 25px;
-  }
-}
 @media (max-height: 500px) {
   .watershed-panel {
     max-width: 540px;
@@ -1673,6 +1661,56 @@ html:not(.profile-ready) .introduction {
   }
   .watershed-panel .growth-button {
     margin-left: 20px;
+  }
+}
+@media (max-width: 560px), (max-height: 500px) and (max-width: 960px) {
+  .watershed-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 12px 16px;
+  }
+  .watershed-panel h2 {
+    font-size: 20px;
+    margin: 0;
+  }
+  .watershed-intro {
+    display: none;
+  }
+  .map-metrics {
+    margin: 0;
+    gap: 16px;
+  }
+  .map-metrics strong {
+    font-size: 20px;
+  }
+  .watershed-panel .growth-button {
+    margin: 0;
+    padding: 8px 10px;
+  }
+  .watershed-panel > p {
+    margin: 0;
+  }
+  .watershed-panel #persistence-note {
+    display: block;
+    flex: 1;
+  }
+}
+@media (max-width: 560px) {
+  .watershed-panel {
+    bottom: 78px;
+    max-width: calc(100% - 46px);
+  }
+  .watershed-panel h2,
+  .map-legend {
+    flex-basis: 100%;
+  }
+}
+@media (max-height: 500px) and (max-width: 960px) {
+  .watershed-panel {
+    bottom: 62px;
+    max-width: calc(100% - 50px);
   }
 }
 

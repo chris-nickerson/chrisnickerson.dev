@@ -362,6 +362,55 @@ await run(
     await shot(page, "final-phone-piloting");
     await page.getByRole("button", { name: "Let it fly", exact: true }).click();
     expect((await stats(page)).assisted).toBe(true);
+    await page.getByRole("button", { name: "Watershed", exact: true }).click();
+    const opened = (await stats(page)).elapsed;
+    await page.waitForFunction(
+      (t) => window.__AFTER_RAIN__.stats().elapsed > t + 4,
+      opened,
+    );
+    const map = await page.evaluate(() => {
+      const s = window.__AFTER_RAIN__.stats();
+      const { view, projection } = s.camera;
+      const apply = (m, [x, y, z, w]) =>
+        [0, 1, 2, 3].map(
+          (i) => m[i] * x + m[i + 4] * y + m[i + 8] * z + m[i + 12] * w,
+        );
+      const screen = (x, y, z) => {
+        const clip = apply(projection, apply(view, [x, y, z, 1]));
+        return [
+          ((clip[0] / clip[3] + 1) / 2) * innerWidth,
+          ((1 - clip[1] / clip[3]) / 2) * innerHeight,
+        ];
+      };
+      // The route records a vertex every 0.8 s; 13 span the last ten seconds.
+      const recent = s.route.recent.slice(-39),
+        route = [];
+      for (let i = 0; i < recent.length; i += 3)
+        route.push(screen(...recent.slice(i, i + 3)));
+      return {
+        aircraftBottom: ((1 - s.aircraftBounds.bottom) / 2) * innerHeight,
+        route,
+        width: innerWidth,
+        routeVisible: s.route.visible,
+        panelTop: document
+          .getElementById("watershed-panel")
+          .getBoundingClientRect().top,
+      };
+    });
+    expect(map.routeVisible).toBe(true);
+    expect(map.route.length).toBeGreaterThanOrEqual(5);
+    expect(map.aircraftBottom).toBeLessThan(map.panelTop);
+    for (const [x, y] of map.route) {
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(x).toBeLessThanOrEqual(map.width);
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(y).toBeLessThan(map.panelTop);
+    }
+    await expect(page.locator("#persistence-note")).toBeInViewport({
+      ratio: 1,
+    });
+    await shot(page, "final-phone-watershed");
+    await page.getByRole("button", { name: "Back to flight" }).click();
     await page.getByRole("button", { name: "Meet Chris", exact: true }).click();
     await page.locator('[data-visit="dock"]').click();
     await page.waitForFunction((id) => {
