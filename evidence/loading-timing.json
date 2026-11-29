@@ -1,7 +1,7 @@
 {
   "base": "6ac74ef",
   "revision": "00ba0c5",
-  "method": "Production builds of origin/main and the candidate served by vite preview. Chromium as a phone (390 x 844 at 3x, touch), 4x CPU throttling, 4G (150 ms latency, 9 Mbit/s down), cache disabled, seed 42. Seven fresh contexts per revision, alternating order. toAbout: navigation to the About sheet open, tapping Get to know me as soon as it can be tapped; it includes the wait for the button and the tap, so it is what a visitor who taps at once waits for, not tap-to-open latency alone. longestTask: longest main-thread task (Long Tasks API) that started before the flight was ready, in a separate load. ready: navigation to the flight reporting ready, in that same load.",
+  "method": "Production builds of origin/main and the candidate served by vite preview. Chromium as a phone (390 x 844 at 3x, touch), 4x CPU throttling, 4G (150 ms latency, 9 Mbit/s down), cache disabled, seed 42. Seven fresh contexts per revision, alternating order. toAbout: navigation to the sheet Get to know me opens (the places sheet) being open, tapping it as soon as it can be tapped; it includes the wait for the button and the tap, so it is what a visitor who taps at once waits for, not tap-to-open latency alone. longestTask: longest main-thread task (Long Tasks API) that started before the flight was ready, in a separate load. ready: navigation to the flight reporting ready, in that same load.",
   "samples": {
     "base": [
       {

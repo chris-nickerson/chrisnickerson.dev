@@ -88,6 +88,7 @@ export async function verifyOpening(browser) {
       for (const [width, height] of [
         [390, 844],
         [1440, 900],
+        [900, 520],
         [320, 568],
       ]) {
         await page.setViewportSize({ width, height });
