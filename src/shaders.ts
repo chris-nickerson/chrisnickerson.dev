@@ -227,9 +227,10 @@ void main() {
     if (span.y > span.x && entry.w > 0.) {
       vec2 st = clamp(entry.xy/entry.w,.002,.998);
       float sceneDepth = texture2D(uReflectionDepth,st).r;
-      // The reflection projection is oblique, so unproject a stored depth to the world rather than linearise it.
+      // The reflection projection is oblique, so a stored depth is unprojected through the inverse
+      // texture matrix rather than linearised.
       if (sceneDepth < 1.) {
-        vec4 hit = uReflectionInverse*vec4(st*2.-1.,sceneDepth*2.-1.,1.);
+        vec4 hit = uReflectionInverse*vec4(st,sceneDepth,1.);
         span.y = min(span.y,distance(hit.xyz/hit.w,vWorld));
       }
       vec4 rain = shower(vWorld,rd,span,false);

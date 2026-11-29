@@ -477,12 +477,7 @@ export function createWorld(
       .multiply(reflectedCamera.projectionMatrix)
       .multiply(reflectedCamera.matrixWorldInverse);
     waterMat.uniforms.uTextureMatrix.value.copy(texMatrix);
-    waterMat.uniforms.uReflectionInverse.value
-      .multiplyMatrices(
-        reflectedCamera.projectionMatrix,
-        reflectedCamera.matrixWorldInverse,
-      )
-      .invert();
+    waterMat.uniforms.uReflectionInverse.value.copy(texMatrix).invert();
     const previous = renderer.getRenderTarget();
     water.visible = false;
     renderer.setRenderTarget(reflection);

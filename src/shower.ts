@@ -18,6 +18,7 @@ type SceneUniforms = Record<
 /** Draws the shower and bow into the low-resolution cloud layer and feeds the water its reflection:
  * the radiance table, the antisolar direction and the shower that catches the light. */
 export class Shower {
+  /** Half floats, because linear filtering of float32 textures is optional in WebGL. */
   readonly texture = new T.DataTexture(
     new Uint16Array(RAINBOW_SAMPLES * 4),
     RAINBOW_SAMPLES,
@@ -109,8 +110,9 @@ void main(){
     this.ready = true;
     this.onReady();
   }
-  /** The bow fades in over a few seconds once its table arrives; a still frame shows it at once.
-   * It goes out at night. */
+  /** The bow fades in over a few seconds once its table arrives. A still frame is the only one anyone
+   * sees, so it shows the bow in full, and the bow stays in full afterwards. The overhead survey looks
+   * down through the cloud base and night has no sunlight, so both put the shower out. */
   update(
     time: number,
     camera: T.Vector3,
@@ -118,17 +120,13 @@ void main(){
     still: boolean,
     night: boolean,
   ) {
-    if (this.ready) this.shownAt ??= time;
-    // A still frame is the only one anyone will see, so it shows the bow in full, and it stays in full.
-    if (still && this.shownAt !== undefined) this.shownAt = -Infinity;
+    if (this.ready) this.shownAt = still ? -Infinity : (this.shownAt ?? time);
     const shown =
       this.shownAt === undefined
         ? 0
         : T.MathUtils.smoothstep(time - this.shownAt, 0, FADE_SECONDS);
-    // The overhead survey looks down through the cloud base; the shower belongs to the horizon.
-    // The survey's easing only approaches its end, so snap a faded shower to off and skip its passes.
-    // A rainbow needs sunlight; under the moon the shower and its bow are dark.
     const strength = night ? 0 : shown * (1 - survey);
+    // The survey's easing only approaches its end, so a faded shower snaps to off and skips its passes.
     this.uniforms.uRainbowStrength.value = strength < 0.002 ? 0 : strength;
     this.mesh.visible = this.uniforms.uRainbowStrength.value > 0;
     this.uniforms.uShowerTime.value = time;
