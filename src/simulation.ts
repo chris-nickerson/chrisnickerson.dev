@@ -125,6 +125,10 @@ export class Simulation {
   private panorama?: T.Texture;
   private screenMaterial!: T.ShaderMaterial;
   private clearColor = new T.Color();
+  // Three's setSize leaves a depth texture at its old size. If the water samples the reflection's
+  // depth before the reflection is drawn again, three uploads it at that size, and the reflection's
+  // framebuffer is then incomplete. Drawing the reflection first sizes it from the target.
+  private reflectionResized = false;
   private readonly cloudScene = new T.Scene();
   private screenScene = new T.Scene();
   private screenCamera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -417,6 +421,7 @@ export class Simulation {
     const size = this.renderer.getDrawingBufferSize(new T.Vector2());
     this.opaqueTarget.setSize(size.x, size.y);
     this.world.resizeReflection(size.x, size.y);
+    this.reflectionResized = true;
     const scale = this.low || this.quality === "low" ? 0.5 : 0.6;
     this.cloudTarget.setSize(
       Math.ceil(size.x * scale),
@@ -771,9 +776,12 @@ export class Simulation {
     );
     if (
       this.frames % (this.low || this.quality === "low" ? 3 : 2) === 0 ||
-      this.paused
-    )
+      this.paused ||
+      this.reflectionResized
+    ) {
       this.world.reflect(this.renderer, this.camera);
+      this.reflectionResized = false;
+    }
     this.renderer.setRenderTarget(this.opaqueTarget);
     this.renderer.render(this.scene, this.camera);
     this.weather.prepare(
