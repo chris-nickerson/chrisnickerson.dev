@@ -216,6 +216,7 @@ export class Simulation {
         this.low,
         this.watershed,
         this.seed,
+        () => this.yieldUnlessStopped(),
       );
       this.shower = new Shower(
         inletSun,

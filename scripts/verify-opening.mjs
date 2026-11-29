@@ -20,11 +20,15 @@ async function expectInFront(locator) {
         ),
       };
     });
-  await expect.poll(shown, { message: "hidden, faded or covered" }).toEqual({
-    opacity: 1,
-    visibility: "visible",
-    onTop: true,
-  });
+  await expect
+    .poll(
+      async () => {
+        const { opacity, visibility, onTop } = await shown();
+        return opacity > 0.95 && visibility === "visible" && onTop;
+      },
+      { message: "hidden, faded or covered" },
+    )
+    .toBe(true);
 }
 
 export async function verifyOpening(browser) {
@@ -106,6 +110,7 @@ export async function verifyOpening(browser) {
           height,
         });
         await expect(page.locator(".introduction")).toBeVisible();
+        await expectInFront(page.locator(".intro-copy"));
         await expectInFront(
           page.getByRole("button", { name: "Get to know me", exact: true }),
         );

@@ -697,10 +697,14 @@ await run(
       const getContext = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function (type, ...options) {
         const gl = getContext.call(this, type, ...options);
-        if (type === "webgl2")
+        if (type === "webgl2") {
+          this.addEventListener("webglcontextlost", () => {
+            window.__lostWhileStarting = !window.__AFTER_RAIN__;
+          });
           setTimeout(() =>
             gl?.getExtension("WEBGL_lose_context")?.loseContext(),
           );
+        }
         return gl;
       };
     });
@@ -718,6 +722,7 @@ await run(
     );
     await expect(page.locator("#scene canvas")).toHaveCount(0);
     await expect(page.locator('[data-visit="memory"]')).toBeDisabled();
+    expect(await page.evaluate(() => window.__lostWhileStarting)).toBe(true);
     expect(errors).toEqual([]);
     await ctx.close();
     return { settledMs };
