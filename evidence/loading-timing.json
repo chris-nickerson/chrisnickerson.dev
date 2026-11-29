@@ -1,93 +1,93 @@
 {
   "base": "6ac74ef",
-  "revision": "82ecdca",
+  "revision": "00ba0c5",
   "method": "Production builds of origin/main and the candidate served by vite preview. Chromium as a phone (390 x 844 at 3x, touch), 4x CPU throttling, 4G (150 ms latency, 9 Mbit/s down), cache disabled, seed 42. Seven fresh contexts per revision, alternating order. toAbout: navigation to the About sheet open, tapping Get to know me as soon as it can be tapped; it includes the wait for the button and the tap, so it is what a visitor who taps at once waits for, not tap-to-open latency alone. longestTask: longest main-thread task (Long Tasks API) that started before the flight was ready, in a separate load. ready: navigation to the flight reporting ready, in that same load.",
   "samples": {
     "base": [
       {
-        "toAbout": 3310,
-        "ready": 2380,
-        "longestTask": 1623
+        "toAbout": 3289,
+        "ready": 2377,
+        "longestTask": 1615
       },
       {
-        "toAbout": 3124,
-        "ready": 2455,
-        "longestTask": 1691
+        "toAbout": 3041,
+        "ready": 2373,
+        "longestTask": 1611
       },
       {
-        "toAbout": 2925,
-        "ready": 2467,
-        "longestTask": 1660
+        "toAbout": 3005,
+        "ready": 2397,
+        "longestTask": 1638
       },
       {
-        "toAbout": 2968,
-        "ready": 2369,
-        "longestTask": 1610
+        "toAbout": 3010,
+        "ready": 2403,
+        "longestTask": 1641
       },
       {
-        "toAbout": 2933,
-        "ready": 2386,
-        "longestTask": 1603
+        "toAbout": 2988,
+        "ready": 2434,
+        "longestTask": 1663
       },
       {
-        "toAbout": 2889,
-        "ready": 2370,
-        "longestTask": 1596
+        "toAbout": 2906,
+        "ready": 2445,
+        "longestTask": 1676
       },
       {
-        "toAbout": 2909,
-        "ready": 2464,
-        "longestTask": 1708
+        "toAbout": 3023,
+        "ready": 2389,
+        "longestTask": 1633
       }
     ],
     "candidate": [
       {
-        "toAbout": 673,
-        "ready": 2515,
-        "longestTask": 176
+        "toAbout": 670,
+        "ready": 2437,
+        "longestTask": 174
       },
       {
-        "toAbout": 666,
-        "ready": 2373,
-        "longestTask": 173
+        "toAbout": 567,
+        "ready": 2484,
+        "longestTask": 181
       },
       {
-        "toAbout": 644,
-        "ready": 2464,
+        "toAbout": 651,
+        "ready": 2456,
         "longestTask": 184
       },
       {
-        "toAbout": 527,
-        "ready": 2412,
+        "toAbout": 531,
+        "ready": 2456,
+        "longestTask": 176
+      },
+      {
+        "toAbout": 608,
+        "ready": 2509,
+        "longestTask": 196
+      },
+      {
+        "toAbout": 608,
+        "ready": 2498,
+        "longestTask": 190
+      },
+      {
+        "toAbout": 550,
+        "ready": 2353,
         "longestTask": 177
-      },
-      {
-        "toAbout": 527,
-        "ready": 2513,
-        "longestTask": 199
-      },
-      {
-        "toAbout": 541,
-        "ready": 2450,
-        "longestTask": 168
-      },
-      {
-        "toAbout": 595,
-        "ready": 2465,
-        "longestTask": 181
       }
     ]
   },
   "medians": {
     "base": {
-      "toAbout": 2933,
-      "longestTask": 1623,
-      "ready": 2386
+      "toAbout": 3010,
+      "longestTask": 1638,
+      "ready": 2397
     },
     "candidate": {
-      "toAbout": 595,
-      "longestTask": 177,
-      "ready": 2464
+      "toAbout": 608,
+      "longestTask": 181,
+      "ready": 2456
     }
   }
 }

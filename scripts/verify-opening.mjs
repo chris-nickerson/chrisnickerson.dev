@@ -5,7 +5,7 @@ export const moduleURL =
   /\/(?:assets\/simulation-[^/]+\.js|src\/simulation\.ts)(?:\?|$)/;
 export const loadingScreen = (page) => page.locator(".loading-screen");
 
-async function expectInFront(locator) {
+async function expectInFront(locator, { pointable = true } = {}) {
   const shown = () =>
     locator.evaluate((element) => {
       const { x, y, width, height } = element.getBoundingClientRect();
@@ -24,7 +24,9 @@ async function expectInFront(locator) {
     .poll(
       async () => {
         const { opacity, visibility, onTop } = await shown();
-        return opacity > 0.95 && visibility === "visible" && onTop;
+        return (
+          opacity > 0.95 && visibility === "visible" && (onTop || !pointable)
+        );
       },
       { message: "hidden, faded or covered" },
     )
@@ -110,7 +112,7 @@ export async function verifyOpening(browser) {
           height,
         });
         await expect(page.locator(".introduction")).toBeVisible();
-        await expectInFront(page.locator(".intro-copy"));
+        await expectInFront(page.locator(".intro-copy"), { pointable: false });
         await expectInFront(
           page.getByRole("button", { name: "Get to know me", exact: true }),
         );

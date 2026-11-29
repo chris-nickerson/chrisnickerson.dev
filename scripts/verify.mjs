@@ -700,6 +700,7 @@ await run(
         if (type === "webgl2") {
           this.addEventListener("webglcontextlost", () => {
             window.__lostWhileStarting = !window.__AFTER_RAIN__;
+            window.__lostAt = performance.now();
           });
           setTimeout(() =>
             gl?.getExtension("WEBGL_lose_context")?.loseContext(),
@@ -711,12 +712,13 @@ await run(
     const page = await ctx.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(previewURL, { waitUntil: "commit" });
-    const start = Date.now();
+    await page.goto(previewURL);
     await expect(page.locator("#fallback-note")).toBeVisible();
     await expect(page.locator(".flight-chart")).toBeVisible();
     await expect(page.locator(".loading-screen")).toBeHidden();
-    const settledMs = Date.now() - start;
+    const settledMs = await page.evaluate(
+      () => performance.now() - window.__lostAt,
+    );
     expect(settledMs, "the chart waited for the eight-second cap").toBeLessThan(
       7000,
     );
