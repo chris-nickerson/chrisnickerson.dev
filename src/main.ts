@@ -130,12 +130,8 @@ document.querySelectorAll<HTMLDialogElement>("dialog").forEach((dialog) => {
     if (dialogSession?.dialog === dialog && !dialog.open) closeDialog();
   });
 });
-function endLoading() {
-  document.documentElement.classList.remove("awaiting-flight");
-}
 $("skip").addEventListener("click", (event) => {
   event.preventDefault();
-  endLoading();
   openDialog("about");
   $("about-heading").focus();
 });
@@ -606,7 +602,7 @@ requestAnimationFrame(() =>
         return;
       }
       const { Simulation } = await import("./simulation");
-      const started = new Simulation(
+      const started = await Simulation.create(
         $("scene"),
         reduced.matches,
         chosenAircraft,
@@ -619,7 +615,8 @@ requestAnimationFrame(() =>
       );
       sim.onUpdate = updateUI;
       setFlightAvailable(true);
-      if (dialogSession) sim.setPaused(true);
+      if (dialogSession || (reduced.matches && !sim.paused))
+        sim.setPaused(true);
       updateUI();
       Object.assign(window, {
         __AFTER_RAIN__: {
@@ -635,7 +632,7 @@ requestAnimationFrame(() =>
       console.error("The world could not start:", error);
       fallback();
     } finally {
-      endLoading();
+      document.documentElement.classList.remove("awaiting-flight");
     }
   }),
 );

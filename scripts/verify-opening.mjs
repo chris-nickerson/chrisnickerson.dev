@@ -3,8 +3,35 @@ import { previewURL } from "./browser-check.mjs";
 
 export const moduleURL =
   /\/(?:assets\/simulation-[^/]+\.js|src\/simulation\.ts)(?:\?|$)/;
-export const loadingScreen = (page) =>
-  page.getByRole("status").filter({ hasText: /^\s*Loading\s*$/ });
+export const loadingScreen = (page) => page.locator(".loading-screen");
+
+async function expectInFront(locator, { pointable = true } = {}) {
+  const shown = () =>
+    locator.evaluate((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      let opacity = 1;
+      for (let node = element; node; node = node.parentElement)
+        opacity *= Number(getComputedStyle(node).opacity);
+      return {
+        opacity,
+        visibility: getComputedStyle(element).visibility,
+        onTop: element.contains(
+          document.elementFromPoint(x + width / 2, y + height / 2),
+        ),
+      };
+    });
+  await expect
+    .poll(
+      async () => {
+        const { opacity, visibility, onTop } = await shown();
+        return (
+          opacity > 0.95 && visibility === "visible" && (onTop || !pointable)
+        );
+      },
+      { message: "hidden, faded or covered" },
+    )
+    .toBe(true);
+}
 
 export async function verifyOpening(browser) {
   const noScript = await browser.newPage({ javaScriptEnabled: false });
@@ -61,6 +88,7 @@ export async function verifyOpening(browser) {
       for (const [width, height] of [
         [390, 844],
         [1440, 900],
+        [900, 520],
         [320, 568],
       ]) {
         await page.setViewportSize({ width, height });
@@ -78,13 +106,17 @@ export async function verifyOpening(browser) {
           .toMatch(
             width < height ? /moonwater-portrait\.webp$/ : /moonwater\.webp$/,
           );
-        expect(await loading.boundingBox()).toEqual({
+        expect(await loading.locator("img").boundingBox()).toEqual({
           x: 0,
           y: 0,
           width,
           height,
         });
-        await expect(page.locator(".introduction")).toBeHidden();
+        await expect(page.locator(".introduction")).toBeVisible();
+        await expectInFront(page.locator(".intro-copy"), { pointable: false });
+        await expectInFront(
+          page.getByRole("button", { name: "Get to know me", exact: true }),
+        );
       }
       await page.emulateMedia({ reducedMotion: "no-preference" });
       const pixels = () =>
@@ -239,7 +271,7 @@ export async function verifyOpening(browser) {
     await expect(skipping.locator("#skip")).toBeFocused();
     await skipping.keyboard.press("Enter");
     await expect(skipping.locator("#about-heading")).toBeFocused();
-    await expect(loadingScreen(skipping)).toBeHidden();
+    await expect(loadingScreen(skipping)).toBeVisible();
   } finally {
     await skipping.close();
   }
@@ -333,7 +365,10 @@ export async function verifyNightFlight(browser, viewport) {
     await page.goto(new URL("?seed=42", previewURL).href, {
       waitUntil: "networkidle",
     });
-    await page.waitForFunction(() => window.__AFTER_RAIN__?.stats().skyReady);
+    await page.waitForFunction(() => {
+      const stats = window.__AFTER_RAIN__?.stats();
+      return stats?.skyReady && stats.rainbow.ready;
+    });
     const night = page.getByRole("button", {
       name: "Night flight",
       exact: true,

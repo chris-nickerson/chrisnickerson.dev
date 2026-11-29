@@ -25,16 +25,18 @@ import { places } from "./places";
 import { createInletSky } from "./inlet-sky";
 import { waterFragment, waterVertex } from "./shaders";
 
-export function createWorld(
+export async function createWorld(
   scene: T.Scene,
   low: boolean,
   hydrology: Watershed,
   seed: number,
+  pause: () => Promise<void>,
 ) {
   const sun = inletSun;
   scene.add(createHeadwall(sun, low));
   scene.fog = new T.FogExp2(0x9ba8af, 0.000024);
   const { map: landscape, wind } = landscapeMap(sun, seed);
+  await pause();
   const hemi = new T.HemisphereLight(0xc1d5e8, 0x42574c, 1.02);
   hemi.position.set(-0.62, 1, 0.25);
   scene.add(hemi);
@@ -104,8 +106,11 @@ export function createWorld(
   );
   geometry.rotateX(-Math.PI / 2);
   const positions = geometry.getAttribute("position");
-  for (let i = 0; i < positions.count; i++)
+  for (let i = 0; i < positions.count; i++) {
     positions.setY(i, terrainHeight(positions.getX(i), positions.getZ(i)));
+    if (i % 65536 === 65535) await pause();
+  }
+  await pause();
   const shelter = cirqueShelter(
     positions,
     geometry.parameters.widthSegments + 1,
@@ -116,6 +121,7 @@ export function createWorld(
   scene.add(terrain);
   const coast = shoreline(geometry, detailCenter, detailRadius);
   scene.add(coast);
+  await pause();
   // Far ranges continue beyond the simulation domain, making the inlet feel enclosed in a continent.
   const farGeo = new T.PlaneGeometry(42000, 42000, 170, 170);
   farGeo.rotateX(-Math.PI / 2);
@@ -139,6 +145,7 @@ export function createWorld(
   farGeo.computeVertexNormals();
   const far = new T.Mesh(farGeo, material);
   scene.add(far);
+  await pause();
   // Spatial batches let every camera (including reflections and shadows) reject unseen forest.
   const random = seededRandom(937);
   const treeCount = low ? 22000 : 82000;
@@ -158,9 +165,13 @@ export function createWorld(
       Math.abs(terrainHeight(x, z + 12) - y);
     if (random() > forestCover(x, z, y, slope / 17)) continue;
     locations.push({ x, y, z, h: 18 + random() * 23, r: 5 + random() * 6.5 });
+    if (locations.length % 8192 === 0) await pause();
   }
+  await pause();
   const canopyShade = canopyFootprints(locations, sun);
+  await pause();
   const { geometry: canopy, texture: treeTexture } = createCanopy();
+  await pause();
   const treeMaterial = new T.MeshBasicMaterial({
     color: 0xffffff,
     map: treeTexture,
@@ -226,6 +237,7 @@ export function createWorld(
   const forest: T.InstancedMesh[] = [];
   const forestLODs: T.LOD[] = [];
   const { geometry: nearCanopy, texture: branchTexture } = createNearCanopy();
+  await pause();
   const nearMaterial = new T.MeshStandardMaterial({
     vertexColors: true,
     roughness: 1,
@@ -328,6 +340,7 @@ export function createWorld(
   youngForest.instanceMatrix.setUsage(T.DynamicDrawUsage);
   youngForest.frustumCulled = false;
   scene.add(youngForest);
+  await pause();
   youngForest.count = 0;
   let lastGrowth = -100;
   function updateGrowth(time: number, force = false) {
@@ -402,6 +415,7 @@ export function createWorld(
     detailRadius.value = size * 0.5 - 0.2;
   }
   createShoreDetail(scene);
+  await pause();
   const reflection = new T.WebGLRenderTarget(
     low ? 512 : 1024,
     low ? 256 : 512,

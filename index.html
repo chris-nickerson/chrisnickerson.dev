@@ -25,27 +25,26 @@
     />
   </head>
   <body>
-    <div class="loading-screen" role="status">
-      <template>
-        <picture aria-hidden="true">
-          <source media="(orientation: portrait)" srcset="./images/moonwater-portrait.webp" />
-          <img src="./images/moonwater.webp" fetchpriority="high" alt="" />
-        </picture>
-      </template>
-      <script>
-        if (document.documentElement.classList.contains("awaiting-flight")) {
-          const artwork = document.currentScript.previousElementSibling;
-          artwork.replaceWith(artwork.content);
-        }
-      </script>
-      <canvas aria-hidden="true"></canvas>
-      <span>Loading</span>
-    </div>
     <a class="skip-link" href="#about-heading" id="skip">About Chris</a>
     <main
       id="experience"
       aria-label="Chris’s personal world, an interactive alpine inlet"
     >
+      <div class="loading-screen" aria-hidden="true">
+        <template>
+          <picture>
+            <source media="(orientation: portrait)" srcset="./images/moonwater-portrait.webp" />
+            <img src="./images/moonwater.webp" fetchpriority="high" alt="" />
+          </picture>
+        </template>
+        <script>
+          if (document.documentElement.classList.contains("awaiting-flight")) {
+            const artwork = document.currentScript.previousElementSibling;
+            artwork.replaceWith(artwork.content);
+          }
+        </script>
+        <canvas></canvas>
+      </div>
       <div
         id="scene"
         tabindex="0"
