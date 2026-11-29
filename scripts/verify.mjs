@@ -411,12 +411,17 @@ for (const [width, height] of [
     ).toBe(false);
     const toolbar = await page.locator(".bottom-bar").boundingBox();
     expect(toolbar.y + toolbar.height).toBeLessThanOrEqual(height);
-    const night = page.getByRole("button", { name: "Night flight", exact: true });
+    const night = page.getByRole("button", {
+      name: "Night flight",
+      exact: true,
+    });
     await expect(night).toBeInViewport({ ratio: 1 });
     await night.click();
     await expect(night).toHaveAttribute("aria-pressed", "true");
     if (width === 320) {
-      await page.getByRole("button", { name: "Go flying", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Go flying", exact: true })
+        .click();
       const strip = await page.locator(".world-caption").boundingBox();
       expect(strip.x).toBeGreaterThanOrEqual(0);
       expect(strip.x + strip.width).toBeLessThanOrEqual(width);
@@ -447,6 +452,129 @@ await run("reduced motion: still first frame and keyboard access", async () => {
   await ctx.close();
   return { elapsed: first.elapsed, paused: second.paused };
 });
+await run(
+  "rainbow: primary bow in spectral order on a still frame",
+  async () => {
+    const ctx = await context({
+      viewport: { width: 1440, height: 900 },
+      deviceScaleFactor: 1,
+      reducedMotion: "reduce",
+    });
+    const page = await ctx.newPage(),
+      logs = watch(page);
+    // Hold the optics until the camera faces the bow, so only their arrival can repaint the still frame.
+    let deliver;
+    const held = new Promise((resolve) => (deliver = resolve));
+    await page.route(/rainbow-worker/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto(`${previewURL}?seed=42`);
+    await ready(page);
+    // The storm panorama arrives on its own and redraws the paused frame; let it land before the baseline.
+    await page.waitForFunction(() => window.__AFTER_RAIN__.stats().skyReady);
+    // 1300 px of drag turns the camera 2.9 radians, from the clearing toward the antisolar point.
+    await page.mouse.move(100, 450);
+    await page.mouse.down();
+    await page.mouse.move(1400, 450, { steps: 40 });
+    await page.mouse.up();
+    expect((await stats(page)).rainbow.strength).toBe(0);
+    const before = await page.screenshot();
+    deliver();
+    await page.waitForFunction(
+      () => window.__AFTER_RAIN__.stats().rainbow.strength === 1,
+    );
+    const { rainbow } = await stats(page);
+    const probe = rainbow.probes.find((p) =>
+      Object.values(p).every((point) => point.visible),
+    );
+    expect(probe, "a flank of the primary bow is on screen").toBeTruthy();
+    const reflection = rainbow.reflections.find(
+      (p) => p.red.visible && p.violet.visible,
+    );
+    expect(reflection, "a flank's reflection is on screen").toBeTruthy();
+    const after = await page.screenshot({
+      path: `${captureDir}/final-rainbow.png`,
+    });
+    // Mean colour of a square around each point: 5 × 5 px for the sky, 9 × 9 px for rippled water.
+    const sample = (png, points) =>
+      page.evaluate(
+        async ({ data, points }) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${data}`;
+          await image.decode();
+          const canvas = new OffscreenCanvas(image.width, image.height);
+          const g = canvas.getContext("2d");
+          g.drawImage(image, 0, 0);
+          return points.map(({ x, y, r }) => {
+            const size = 2 * r + 1;
+            const d = g.getImageData(
+              Math.round(x) - r,
+              Math.round(y) - r,
+              size,
+              size,
+            );
+            const mean = [0, 0, 0];
+            for (let i = 0; i < d.data.length; i += 4)
+              for (let c = 0; c < 3; c++)
+                mean[c] += d.data[i + c] / (size * size);
+            return mean;
+          });
+        },
+        { data: png.toString("base64"), points },
+      );
+    const sky = (p) => ({ ...p, r: 2 }),
+      water = (p) => ({ ...p, r: 4 });
+    const [red, violet, inside, band] = await sample(after, [
+      sky(probe.red),
+      sky(probe.violet),
+      sky(probe.inside),
+      sky(probe.band),
+    ]);
+    // The same still frame before the optics arrived separates the shower's reflected light (veil and bow)
+    // from the water beneath.
+    const mirrored = [water(reflection.red), water(reflection.violet)];
+    const [mirroredRed, mirroredViolet] = await sample(after, mirrored);
+    const [plainRed, plainViolet] = await sample(before, mirrored);
+    const added = (lit, plain) => lit.map((v, c) => v - plain[c]);
+    const reflectedRed = added(mirroredRed, plainRed),
+      reflectedViolet = added(mirroredViolet, plainViolet);
+    const warmth = ([r, , b]) => r - b;
+    expect(
+      warmth(red) - warmth(band),
+      "red at 42° stands out from Alexander's band",
+    ).toBeGreaterThan(8);
+    expect(
+      warmth(red) - warmth(violet),
+      "violet lies inside red",
+    ).toBeGreaterThan(12);
+    expect(
+      warmth(inside) - warmth(violet),
+      "violet is bluer than the paler sky 2° inside it",
+    ).toBeGreaterThan(2);
+    expect(
+      warmth(reflectedRed) - warmth(reflectedViolet),
+      "the water mirrors the bow, red outside violet",
+    ).toBeGreaterThan(0.5);
+    expect(
+      reflectedRed.reduce((a, b) => a + b),
+      "the water reflects the bow's red edge",
+    ).toBeGreaterThan(6);
+    expect(
+      reflectedViolet.reduce((a, b) => a + b),
+      "the water reflects the bow's violet edge",
+    ).toBeGreaterThan(4);
+    await page.locator("#night-flight").click();
+    await page.waitForFunction(() => window.__AFTER_RAIN__.stats().night);
+    expect(
+      (await stats(page)).rainbow.strength,
+      "the bow goes out under the moon",
+    ).toBe(0);
+    expect(logs.errors).toEqual([]);
+    await ctx.close();
+    return { red, violet, inside, band, reflectedRed, reflectedViolet };
+  },
+);
 await run("cross-tab progress survives a focus handoff", async () => {
   const ctx = await context();
   try {

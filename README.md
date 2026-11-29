@@ -1,6 +1,6 @@
 # After Rain
 
-Chris Nickerson’s portfolio opens over an alpine inlet. **Get to know me** opens three stops for Chris’s story, selected projects, and life outside work. **Hangar** lets you choose the Survey Biplane, Alder Courier, or Marlin Twin. **Go flying** hands you the controls. The terrain, aircraft, swans, and sound are built in code. [Visit the portfolio](https://chrisnickerson.dev).
+Chris Nickerson’s portfolio opens over an alpine inlet. **Get to know me** opens three stops for Chris’s story, selected projects, and life outside work. **Hangar** lets you choose the Survey Biplane, Alder Courier, or Marlin Twin. **Go flying** hands you the controls. The terrain, aircraft, swans, rainbow, and sound are built in code. [Visit the portfolio](https://chrisnickerson.dev).
 
 Select **Night flight** in the toolbar to fly under the aurora. Follow the lit shore to the lighthouse, or drop low enough to see the landing light sweep the water as you bank. [Day and night flight](evidence/inlet-after-dark.webp)
 
@@ -30,6 +30,7 @@ The watershed remembers soil moisture in `localStorage`. Each tab saves a comple
 - **Flight.** Start with `Simulation.animate`. Each physics tick advances `Flight` or a guided `Arrival`. A pilot reaches the water through `Flight.touchDown` and leaves it through `Flight.liftOff`. Between ticks, `FlightPresentation` supplies one pose for the aircraft and its [camera framing](src/camera-framing.ts). [Adaptive quality](src/adaptive-quality.ts) adjusts rendering resolution using frame times and GPU measurements when available. [Simulation loop](src/simulation.ts) · [Flight dynamics](src/flight.ts) · [Guided arrival](src/arrival.ts) · [Presentation](src/flight-presentation.ts)
 - **Travel.** **Fly in**, a rain run, and **Back to the sky** each place the aircraft and then call `Simulation.cutTo`, which moves the camera, trail, and terrain detail with it.
 - **Water.** [`water-release.ts`](src/water-release.ts) owns the falling drops and the aiming mark that predicts them. A drop that lands feeds the [rain run](src/rainrun.ts) and the [watershed](src/hydrology.ts).
+- **Rainbow.** [`rainbow.ts`](src/rainbow.ts) derives the bow's colours from the optics of falling water, and a worker runs it off the main thread while the page starts. [`shower.ts`](src/shower.ts) places a shower opposite the sun and draws it with the clouds. The water shader in [`shaders.ts`](src/shaders.ts) reflects it.
 - **The inlet.** Terrain height comes from [`terrain.ts`](src/terrain.ts), and [`world.ts`](src/world.ts) builds what the renderer draws from it. Swans follow a seeded route in [`migration.ts`](src/migration.ts). The [design notes](CONCEPT.md) explain the landing, water, and rendering decisions with the tests and measurements behind them.
 
 ## Check a change
