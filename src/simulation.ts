@@ -22,7 +22,7 @@ import { createPlaces, places, type PlaceId } from "./places";
 import { RainRun, createGroves } from "./rainrun";
 import { SurfaceSpray } from "./surface-spray";
 import { WaterRelease } from "./water-release";
-import { Arrival, type ArrivalEntry } from "./arrival";
+import { Arrival } from "./arrival";
 import { clamp, terrainHeight, WORLD_SIZE } from "./terrain";
 
 export type Quality = "auto" | "high" | "low";
@@ -666,9 +666,9 @@ export class Simulation {
         p.z > -1 && p.z < 1 && Math.abs(p.x) < 0.96 && Math.abs(p.y) < 0.92,
     };
   }
-  visit(id: PlaceId, entry: ArrivalEntry) {
+  visit(id: PlaceId) {
     this.endLeg();
-    this.arrival = new Arrival(id, this.flight, entry);
+    this.arrival = new Arrival(id, this.flight);
     this.cutTo(places[id]);
   }
   depart() {

@@ -6,6 +6,18 @@ import { fleet, isAircraftId, type AircraftId } from "./fleet";
 import { Soundscape } from "./audio";
 import type { Quality, Simulation } from "./simulation";
 import type { PlaceId } from "./places";
+
+/** The browser tests in e2e/ read the flight and set up landings through this hook. */
+export interface FlightHook {
+  stats(): ReturnType<Simulation["stats"]>;
+  practiceLanding(id: PlaceId): void;
+}
+declare global {
+  interface Window {
+    __AFTER_RAIN__?: FlightHook;
+  }
+}
+
 const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
 animateEclipse();
@@ -474,7 +486,7 @@ function visit(id: PlaceId) {
     return;
   }
   return travel((simulation) => {
-    simulation.visit(id, "fly-in");
+    simulation.visit(id);
     const c = placeContent[id];
     $("place-title").textContent = c.title;
     $("place-subtitle").textContent = c.subtitle;
@@ -548,12 +560,10 @@ function fallback() {
   if (sim) {
     sim.stop();
     const finalStats = sim.stats();
-    Object.assign(window, {
-      __AFTER_RAIN__: {
-        stats: () => structuredClone(finalStats),
-        practiceLanding: () => {},
-      },
-    });
+    window.__AFTER_RAIN__ = {
+      stats: () => structuredClone(finalStats),
+      practiceLanding: () => {},
+    };
     sim = undefined;
   }
   sound.stop();
@@ -618,16 +628,14 @@ requestAnimationFrame(() =>
       if (dialogSession || (reduced.matches && !sim.paused))
         sim.setPaused(true);
       updateUI();
-      Object.assign(window, {
-        __AFTER_RAIN__: {
-          stats: () => started.stats(),
-          practiceLanding: (id: PlaceId) => {
-            if (!sim) return;
-            sim.practiceLanding(id);
-            setPilot(true);
-          },
+      window.__AFTER_RAIN__ = {
+        stats: () => started.stats(),
+        practiceLanding: (id) => {
+          if (!sim) return;
+          sim.practiceLanding(id);
+          setPilot(true);
         },
-      });
+      };
     } catch (error) {
       console.error("The world could not start:", error);
       fallback();

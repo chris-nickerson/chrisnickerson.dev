@@ -120,7 +120,7 @@ test("guided arrivals reach water safely and settle onto their float displacemen
   const { Arrival } = await import("../src/arrival");
   for (const id of ["memory", "workshop", "dock"] as const) {
     const f = new Flight(),
-      a = new Arrival(id, f, "fly-in");
+      a = new Arrival(id, f);
     let landed = false;
     for (let i = 0; i < 60 * 100; i++) {
       a.step(1 / 60, f);

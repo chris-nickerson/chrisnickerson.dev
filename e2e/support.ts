@@ -1,0 +1,91 @@
+import { expect, type Page } from "@playwright/test";
+import type { FlightHook } from "../src/main";
+
+export type Stats = ReturnType<FlightHook["stats"]>;
+
+/** The renderer's chunk in a production build. */
+export const simulationModule = /\/assets\/simulation-[^/]+\.js(?:\?|$)/;
+
+/** Waits for the flight to start, failing early if the page fell back to the static chart. */
+export async function ready(page: Page) {
+  await page.waitForFunction(
+    () =>
+      window.__AFTER_RAIN__?.stats().ready ||
+      document.querySelector(".fallback-mode"),
+    null,
+    { timeout: 30_000 },
+  );
+  expect(
+    await page.evaluate(() => !!window.__AFTER_RAIN__?.stats().ready),
+    "the renderer did not start",
+  ).toBe(true);
+}
+
+export function stats(page: Page) {
+  return page.evaluate(() => window.__AFTER_RAIN__!.stats());
+}
+
+/** Page errors and console errors, for a test to assert are empty at the end. */
+export function collectErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  return errors;
+}
+
+type TouchPoint = { x: number; y: number; id?: number };
+type TouchType = "touchStart" | "touchMove" | "touchEnd" | "touchCancel";
+
+/** Multi-touch input through Chromium's DevTools protocol, which Playwright's touchscreen lacks. */
+export async function touchscreen(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  return (type: TouchType, touchPoints: TouchPoint[] = []) =>
+    cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+}
+
+/** Every edge of the aircraft's projected bounds lies inside the viewport. */
+export function expectAircraftInFrame({ aircraftBounds: b }: Stats) {
+  for (const edge of [b.left, b.right, b.top, b.bottom])
+    expect(Math.abs(edge)).toBeLessThan(0.97);
+}
+
+export function expectNoHorizontalScroll(page: Page) {
+  return expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    )
+    .toBe(true);
+}
+
+/** The rendered scene alone, reduced to 32 × 24 RGB values so lighting changes show and noise does not. */
+export async function sceneSamples(
+  page: Page,
+  clip?: { x: number; y: number; width: number; height: number },
+) {
+  const screenshot = await page.screenshot({
+    clip,
+    style:
+      "#experience > :not(#scene), body > :not(#experience) {visibility:hidden!important}",
+  });
+  return page.evaluate(async (png) => {
+    const image = new Image();
+    image.src = "data:image/png;base64," + png;
+    await image.decode();
+    const ctx = new OffscreenCanvas(32, 24).getContext("2d")!;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(image, 0, 0, 32, 24);
+    return Array.from(ctx.getImageData(0, 0, 32, 24).data).filter(
+      (_, i) => i % 4 !== 3,
+    );
+  }, screenshot.toString("base64"));
+}
+
+/** Mean absolute difference per RGB channel, on a 0–255 scale. */
+export function rgbDifference(before: number[], after: number[]) {
+  return (
+    after.reduce((sum, value, i) => sum + Math.abs(value - before[i]), 0) /
+    after.length
+  );
+}
