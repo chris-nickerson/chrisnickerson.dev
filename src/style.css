@@ -887,9 +887,6 @@ html:not(.profile-ready) .introduction {
     width: 28px;
     height: 32px;
   }
-  .identity span span {
-    font-size: 11px;
-  }
   .site-header nav {
     font-size: 12px;
   }
@@ -1616,7 +1613,6 @@ html:not(.profile-ready) .introduction {
     max-width: calc(100% - 50px);
   }
 }
-
 .rain-invitation {
   text-align: left;
   font-size: 14px;
@@ -1797,8 +1793,7 @@ html:not(.profile-ready) .introduction {
   }
   .rain-panel h2 {
     font-size: 20px;
-    margin: 9px 0 6px;
-    margin-top: 8px;
+    margin: 8px 0 6px;
   }
   .rain-panel p {
     font-size: 13px;
@@ -2158,7 +2153,6 @@ html:not(.profile-ready) .introduction {
 .introduction button {
   pointer-events: auto;
 }
-
 #hero-name {
   font: inherit;
   color: inherit;
