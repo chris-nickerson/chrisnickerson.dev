@@ -23,9 +23,16 @@ for (const [width, height] of [
           .click();
         const start = performance.now();
         await page.locator(`[data-visit="${id}"]`).click();
-        await expect(page.locator("#leave-place")).toBeVisible({
-          timeout: 15_000,
-        });
+        // The previous berth's panel stays up under the travel veil, so wait for this landing first.
+        await page.waitForFunction(
+          (id) => {
+            const arrival = window.__AFTER_RAIN__!.stats().arrival;
+            return arrival?.place === id && arrival.stage !== "approach";
+          },
+          id,
+          { timeout: 15_000 },
+        );
+        await expect(page.locator("#leave-place")).toBeVisible();
         // What a visitor waits from the click: the travel veil and a guided approach of about six seconds.
         expect(performance.now() - start, id).toBeLessThan(7500);
       }

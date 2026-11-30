@@ -62,7 +62,7 @@ test("browser tests select elements and simulation members that exist", () => {
       checked++;
     }
     for (const [, attribute, value] of text.matchAll(
-      /\[data-(\w+)="([a-z-]+)"\]/g,
+      /\[data-(\w+)=["']([a-z-]+)["']\]/g,
     )) {
       // main.ts builds the hangar's buttons, one per aircraft in the fleet.
       if (attribute === "aircraft") {
