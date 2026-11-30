@@ -123,13 +123,21 @@
           people get work done. I also like airplanes. Want to fly one?
         </p>
         <div class="hero-actions">
-          <button class="primary" data-open="places">Get to know me</button>
+          <button class="primary" data-open="places">
+            Get to know me
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <use href="./icons.svg#arrow-right"></use>
+            </svg>
+          </button>
           <button
             id="fly"
             class="flight-invitation"
             data-flight-control
             disabled
           >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <use href="./icons.svg#flight"></use>
+            </svg>
             <span>Go flying</span>
           </button>
         </div>
@@ -137,7 +145,15 @@
           class="source-link"
           href="https://github.com/chris-nickerson/homepage"
         >
-          <span aria-hidden="true">&lt;/&gt;</span> View source
+          <span class="source-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <use href="./icons.svg#code"></use>
+            </svg>
+          </span>
+          View source
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <use href="./icons.svg#arrow-up-right"></use>
+          </svg>
         </a>
       </section>
       <section

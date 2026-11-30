@@ -272,23 +272,48 @@ button svg {
 .source-link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 34px;
-  margin-top: 16px;
-  padding: 0 12px;
+  gap: 9px;
+  min-height: 40px;
+  margin-top: 14px;
+  padding: 0 11px 0 6px;
   border: 1px solid var(--line);
-  border-radius: 6px;
-  background: #142625cc;
-  color: #f2f2e3;
+  border-radius: 22px;
+  background: #182e2df2;
+  color: #f5f4e9;
   font-size: 12px;
+  font-weight: 500;
   text-decoration: none;
   pointer-events: auto;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out;
 }
-.source-link:hover {
-  border-color: currentColor;
+.source-link:is(:hover, :focus-visible) {
+  background-color: #29423d;
+  border-color: #e7ad8b;
 }
-.source-link span {
-  font-family: monospace;
+.source-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #f5f4e914;
+  color: #ffd1ad;
+}
+.source-link svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.source-link > svg {
+  width: 13px;
+  height: 13px;
+  color: #d7dfc9;
 }
 @media (max-height: 500px) and (min-width: 561px) {
   .introduction .hero-actions {
@@ -327,6 +352,11 @@ button svg {
   display: flex;
   align-items: center;
   gap: 20px;
+}
+.hero-actions button svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
 }
 .primary {
   display: flex;
@@ -2057,9 +2087,15 @@ html:not(.profile-ready) .introduction {
   color: inherit;
 }
 .flight-invitation {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 14px;
   padding: 12px 0;
   border-bottom: 1px solid #dce3ca85;
+}
+.flight-invitation:not(:disabled):is(:hover, :focus-visible) {
+  border-color: #e7ad8b;
 }
 .personal-copy p,
 .project-stories p,
