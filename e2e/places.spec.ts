@@ -62,10 +62,14 @@ for (const [width, height] of [
         const story = page.locator("#story");
         await expect(page.locator("#story-heading")).toHaveText(heading);
         await expect(story).toHaveJSProperty("scrollTop", 0);
-        if (id === "memory")
+        if (id === "memory") {
           await expect(page.locator("#story-body .bio")).toHaveText(
             profile.oneLineBio,
           );
+          await expect(page.locator("#story-body .personal-copy p")).toHaveText(
+            profile.aboutMe.split(/\n\s*\n/),
+          );
+        }
         if (id === "workshop") {
           await expect(
             page.getByRole("heading", { name: "GhostHost", exact: true }),
