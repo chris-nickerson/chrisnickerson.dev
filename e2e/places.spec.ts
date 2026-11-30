@@ -63,9 +63,13 @@ for (const [width, height] of [
         await expect(page.locator("#story-heading")).toHaveText(heading);
         await expect(story).toHaveJSProperty("scrollTop", 0);
         if (id === "memory") {
+          const { beforeLink, link, afterLink } = profile.bio;
           await expect(page.locator("#story-body .bio")).toHaveText(
-            profile.oneLineBio,
+            beforeLink + link.label + afterLink,
           );
+          await expect(
+            story.getByRole("link", { name: "Writer", exact: true }),
+          ).toHaveAttribute("href", "https://writer.com/");
           await expect(page.locator("#story-body .personal-copy p")).toHaveText(
             profile.aboutMe.split(/\n\s*\n/),
           );
@@ -91,6 +95,57 @@ for (const [width, height] of [
           await expect(page.locator("#story-body > p")).toHaveText(
             profile.personalNotes.split(/\n\s*\n/),
           );
+          const photos = story.getByRole("region", { name: "Travel photos" });
+          await expect(photos.locator("figcaption")).toHaveText([
+            "Japan",
+            "Alaska",
+          ]);
+          const images = photos.locator("img");
+          await expect(images).toHaveCount(2);
+          for (const photo of await images.all()) {
+            await photo.scrollIntoViewIfNeeded();
+            await photo.evaluate((img: HTMLImageElement) => img.decode());
+          }
+          const japan = photos.getByRole("button", {
+            name: "Enlarge Japan photo",
+          });
+          const thumbnail = (await japan.boundingBox())!;
+          await japan.press("Enter");
+          const viewer = page.getByRole("dialog", {
+            name: "Japan",
+            exact: true,
+          });
+          const enlargedPhoto = viewer.getByRole("img");
+          await expect(enlargedPhoto).toHaveAttribute(
+            "src",
+            /trip-japan\.webp$/,
+          );
+          await enlargedPhoto.evaluate((img: HTMLImageElement) => img.decode());
+          expect((await enlargedPhoto.boundingBox())!.width).toBeGreaterThan(
+            thumbnail.width,
+          );
+          await expect(
+            viewer.getByRole("button", { name: "Close photo" }),
+          ).toBeFocused();
+          await page.keyboard.press("Escape");
+          await expect(viewer).toBeHidden();
+          await expect(japan).toBeFocused();
+          const alaska = photos.getByRole("button", {
+            name: "Enlarge Alaska photo",
+          });
+          await alaska.click();
+          const alaskaViewer = page.getByRole("dialog", {
+            name: "Alaska",
+            exact: true,
+          });
+          await expect(alaskaViewer.getByRole("img")).toHaveAttribute(
+            "src",
+            /trip-alaska\.webp$/,
+          );
+          await page.mouse.click(1, 1);
+          await expect(alaskaViewer).toBeHidden();
+          await expect(alaska).toBeFocused();
+          await expect(story).toBeVisible();
           expect(
             await page
               .locator("#story-body a")

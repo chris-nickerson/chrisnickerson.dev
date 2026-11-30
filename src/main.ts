@@ -123,7 +123,8 @@ document
   .forEach((button) =>
     button.addEventListener("click", () => openDialog(button.dataset.open!)),
   );
-document.querySelectorAll<HTMLDialogElement>("dialog").forEach((dialog) => {
+const sheets = document.querySelectorAll<HTMLDialogElement>("dialog.sheet");
+sheets.forEach((dialog) => {
   dialog.querySelector(".close")!.addEventListener("click", closeDialog);
   dialog.addEventListener("click", (e) => {
     if (e.target === dialog) {

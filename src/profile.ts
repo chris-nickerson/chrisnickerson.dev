@@ -1,19 +1,25 @@
 export const profile = {
-  oneLineBio:
-    "I’m a staff software engineer at WRITER. I grew up in New Jersey and lived in Boston for a while. These days I live in California with my wife, Taylor.",
+  bio: {
+    beforeLink: "I’m a staff software engineer at ",
+    link: { label: "Writer", url: "https://writer.com/" },
+    afterLink:
+      ". I grew up in the northeast and spent about 4 years living in Boston. These days I live in California with my wife Taylor.",
+  },
   // Separate paragraphs with a blank line. Plain text, never HTML.
-  aboutMe: `I care about building software people can rely on. I think AI can make a real difference in people’s lives, and those of us building it have a responsibility to think carefully about how it’s used.
+  aboutMe: `I care about building great software that provides value, and I think AI has the potential to vastly improve the quality of the software we create and the speed at which we deliver it.
 
-I went to Penn State to study aerospace engineering. I graduated in 2019, and my first job was writing software for a radar system. I’m still a pretty big airplane nerd, which might explain the floatplane on the way in.
+I graduated from Penn State in 2019 with a degree in aerospace engineering and spent a few years writing software for a radar system. I’m a huge airplane nerd and love the outdoors, which may partially explain the theme of this site.
 
-I got into language models through a side project called GhostHost. I built a chatbot that small businesses could add to their websites. At a restaurant, a guest could use it to ask about the menu or book a table. That project led me to WRITER, where I started as a prompt engineer working directly with customers.
+I began building AI-powered software early in 2023 through a side project called GhostHost. It was a chatbot embedded in a site via an iframe, and it used a vector database to search a business’s information, documentation, hours, etc. Customers could interact with the chatbot, learn about the business, and even make reservations through an integration with OpenTable. It was still early days for using LLMs in customer service. During development, the model that powered the service was gpt-3.5 turbo, which had a context window of only 4,096 tokens! Some of the techniques that helped with that context window are still used today, though the amount of information a model can read at once has obviously grown quite a bit.
 
-These days my main focus is the core harness behind WRITER Agent. I led its rewrite and also work on agent memory. I built the agent’s presentation feature and many of the tools it uses to browse the web and work with files.
+Today I work on the core agent team at Writer, where I focus on the harness that powers Writer Agent and other parts that make it useful to our customers. That includes many of our built-in tools, agent memory, and a number of the Writer-managed skills, like powerpoint presentation generation.
 
-On my own time, I’ve built a couple of iOS apps, Alibi Shift and Anchors. I also like hiking here in California and traveling with Taylor. Our last two big trips were to Japan and Tanzania.`,
-  personalNotes: `I’ve loved airplanes since before I studied aerospace. For this site I picked a floatplane, which gave me an excuse to work out how a pair of floats should meet the water. If you watch one of the landings, you can see the nose come up just before they touch.
+On my own time, I’ve built a couple of ios apps. The most recent one is a deduction game called Alibi Shift. I love hiking here in California and traveling with Taylor. Our last two big trips were to Japan and Tanzania!`,
+  personalNotes: `I love hiking, riding my bike, and exploring both where I live and where I don’t. I love to travel and experience different cultures and ways of living. I also love technology and finding new gadgets to play around with.
 
-Taylor and I like to get outside here in California, and we travel together whenever we can. We went to Japan and, more recently, Tanzania. I’m picking out some photos from those trips and from Alaska to put here.`,
+I’m easily fascinated.
+
+I’m also a huge airplane nerd, which may at least partially explain the theme of this site!`,
   links: [
     { label: "GitHub", url: "https://github.com/chris-nickerson" },
     {
