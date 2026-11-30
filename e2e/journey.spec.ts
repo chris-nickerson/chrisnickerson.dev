@@ -15,7 +15,7 @@ test.describe("desktop", () => {
     page,
     baseURL,
   }) => {
-    // Growth needs thirteen seconds of ground time and the travel visits three berths.
+    // The watershed needs two minutes of accelerated ground time, then the flight visits a berth.
     test.setTimeout(180_000);
     const errors = collectErrors(page);
     const requests: string[] = [];
