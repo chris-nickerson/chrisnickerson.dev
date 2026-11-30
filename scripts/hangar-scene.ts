@@ -1,0 +1,57 @@
+import * as T from "three";
+import { createAircraft } from "../src/aircraft";
+import { inletSun } from "../src/atmosphere";
+import type { AircraftId } from "../src/fleet";
+import { bakeInletEnvironment } from "../src/inlet-sky";
+
+export const WIDTH = 840;
+export const HEIGHT = 510;
+
+/** One aircraft as the hangar shows it: lit like the inlet, three-quarters from the front, on a clear background. */
+export async function renderPreview(id: AircraftId) {
+  const renderer = new T.WebGLRenderer({
+    antialias: true,
+    alpha: true,
+    preserveDrawingBuffer: true,
+  });
+  renderer.setSize(WIDTH, HEIGHT);
+  renderer.setClearColor(0x9bafb2, 0);
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.94;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+
+  const scene = new T.Scene();
+  const sky = await new T.TextureLoader().loadAsync(
+    new URL("../src/storm-sky.webp", import.meta.url).href,
+  );
+  scene.environment = bakeInletEnvironment(renderer, sky).texture;
+  scene.environmentIntensity = 0.8;
+  const fill = new T.HemisphereLight(0xc1d5e8, 0x42574c, 1.2);
+  fill.position.set(-0.62, 1, 0.25);
+  const sun = new T.DirectionalLight(0xffd39a, 3.7);
+  sun.position.copy(inletSun).multiplyScalar(80);
+  sun.castShadow = true;
+  Object.assign(sun.shadow.camera, {
+    left: -35,
+    right: 35,
+    top: 35,
+    bottom: -35,
+    near: 1,
+    far: 200,
+  });
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.normalBias = 0.03;
+  sun.shadow.intensity = 0.55;
+  const aircraft = createAircraft(id);
+  // A turned propeller reads as a propeller; edge-on it disappears.
+  aircraft.propeller.rotation.z = 0.53;
+  scene.add(fill, sun, aircraft.root);
+
+  const half = (25 * HEIGHT) / WIDTH;
+  const camera = new T.OrthographicCamera(-25, 25, half, -half, 0.1, 300);
+  camera.position.set(34, 18, -52);
+  camera.lookAt(0, -0.3, 0);
+  renderer.render(scene, camera);
+  return renderer.domElement.toDataURL("image/webp", 0.9);
+}
