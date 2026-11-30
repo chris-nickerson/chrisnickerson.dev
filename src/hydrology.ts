@@ -1,7 +1,7 @@
 import { clamp, terrainHeight, WORLD_SIZE } from "./terrain";
 export const GRID = 128;
 export const SAVE_KEY = "after-rain.watershed.v1";
-export interface SavedWatershed {
+interface SavedWatershed {
   version: 1;
   moisture: number[];
   delivered: number;

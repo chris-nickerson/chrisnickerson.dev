@@ -56,7 +56,7 @@ function lobe(nm: number, mu: number, below: number, above: number) {
   const t = (nm - mu) / (nm < mu ? below : above);
   return Math.exp(-0.5 * t * t);
 }
-export function cie(nm: number): [number, number, number] {
+function cie(nm: number): [number, number, number] {
   return [
     1.056 * lobe(nm, 599.8, 37.9, 31.0) +
       0.362 * lobe(nm, 442.0, 16.0, 26.7) -
