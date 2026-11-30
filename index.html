@@ -560,48 +560,64 @@
     <template id="workshop-stories">
       <div class="project-stories">
         <section>
-          <h3>Rewriting the Writer Agent harness</h3>
+          <h3>Writer Agent harness</h3>
           <p>
-            I led the rewrite of the harness that powers Writer Agent. The
-            harness is what lets the agent do things like find information in a
-            few documents and use it to build a presentation. As more people on
-            the team started building tools for the agent, I wanted them to be
-            able to add tools without breaking workflows customers already used.
+            I led a full rewrite of the harness that powers Writer Agent. The
+            harness is the scaffolding we wrap around a language model to give
+            it all sorts of capabilities for accomplishing tasks and ways to
+            interact with and even manipulate the outside world. It’s what turns
+            an LLM into an agent that can orchestrate and execute work over long
+            periods of time. We decided to build our new harness in-house from
+            scratch so it would be modular, maintainable, and easy to build on
+            as our product surface expands.
+          </p>
+          <p>
+            See
+            <a href="https://arxiv.org/abs/2607.06906">the Harness Effect</a>, a
+            paper I co-authored during the rewrite.
           </p>
         </section>
         <section>
           <h3>Agent memory</h3>
           <p>
-            I led our work on agent memory. If you show the agent how your team
-            writes a weekly report, you can have it remember that the next time
-            you need the report. If the process changes, you can ask it to
-            remember the new instructions or forget the old ones.
+            I also led our agent memory redesign. Memory lets an agent capture
+            information and bring that value forward to new conversations.
+            Today’s agents can use context beyond a single session. They can use
+            relevant information learned over time to personalize interactions
+            and tailor outcomes to a user or team’s preferences. They can also
+            learn from mistakes to improve their deliverables and efficiency. We
+            found that an agent that manages its own memory, with a harness that
+            can intelligently inject relevant information just in time, can be
+            more useful while giving users transparency and control over what
+            gets stored.
           </p>
         </section>
         <section>
-          <h3>Building presentations in Writer Agent</h3>
+          <h3>Presentation generation</h3>
           <p>
-            I built the feature that lets the agent make powerpoint
-            presentations. You can start from scratch or give it a template your
-            team already uses. I wanted it to work with templates because teams
-            already have their own ways of laying out things like charts and
-            comparisons.
+            Effective powerpoint presentation generation is one of the most
+            in-demand and widely used features among enterprise AI users.
+            Generating presentations at the quality our users demand, with or
+            without a supplied template or “theme,” while being efficient with
+            both time and tokens turns out to be no easy task!
+          </p>
+          <p>
+            We built an evaluation and improvement loop for presentation
+            generation. It runs experiments, assesses quality and effectiveness
+            across a range of metrics, and accepts or rejects those experiments
+            to improve over time. The presentation generation workflow in
+            production today, which replaced a human-authored version, was
+            generated exclusively by running this loop in the background over
+            several weeks.
           </p>
         </section>
         <section>
           <h3>Alibi Shift</h3>
           <p>
-            Alibi Shift is a deduction game I built for ios. You get 3 snapshots
-            of the evening, 10 minutes apart, and you know which room the theft
-            happened in. You use sightings and clues about who moved between
-            rooms to figure out who was there. The puzzles run offline.
-          </p>
-          <p>
-            I reworked the first lesson so you can actually play it. At 9, Ada
-            is in the study and Beck is in the gallery. There are 3 people, 3
-            rooms, and one person in each room. Where does that leave Cleo? You
-            tap a room to make your first move. That made more sense to me than
-            having people read the rules up front.
+            Alibi Shift is a (for-fun) deduction game I built for ios. Players
+            get 3 snapshots of the evening, 10 minutes apart, and are told which
+            room the theft happened in. They use sightings and clues about who
+            moved between rooms to figure out who was there.
           </p>
         </section>
         <section>
@@ -624,23 +640,18 @@
         <section>
           <h3>Software Factory</h3>
           <p>
-            I built Software Factory because I want to be able to give a coding
-            agent a hard bug and go work on something else. When I come back, I
-            want to see how it reproduced the bug, why it chose that fix, and
-            whether the same steps still cause the problem.
+            I built Software Factory to take the lessons I’ve learned over years
+            of building with AI coding agents and turn them into structured but
+            highly flexible workflows that help me with all sorts of engineering
+            work every day.
           </p>
           <p>
-            I used it on the eclipse at the start of this site. My first test
-            checked that the “Go flying” button was enabled during the fade.
-            Factory had a different model review it, and it caught that the
-            artwork could still be covering the button. The test now pauses the
-            fade, clicks the button, and checks that you’re actually flying.
-          </p>
-          <p>
-            I also use it to give a few agents different problems at the same
-            time. One can look into a slowdown while another compares two
-            designs with the same workload. I can look at either branch, see
-            what it found, and decide if it’s ready to ship.
+            I don’t think more software output needs to be plagued with slop. I
+            think coding agents can increase both the volume and quality of code
+            if we put them in a structured, systematic workflow, make doing the
+            right thing the easy thing, and make self-verification easy. It’s no
+            trivial task, but I’m working to learn more each day and reinvest my
+            learnings.
           </p>
           <p>
             <a href="https://github.com/chris-nickerson/factory"
@@ -651,16 +662,18 @@
         <section>
           <h3>GhostHost</h3>
           <p>
-            Each business using GhostHost supplied its own information. A
-            restaurant might give it a menu, hours, and some details about the
-            space. When someone asked a question, the chatbot searched that
-            information in Pinecone.
+            GhostHost was my first AI-powered software project. It was a very
+            early agent that could query information, manipulate the UX, and
+            provide helpful information to users. Each business using GhostHost
+            supplied its own information. A restaurant might give it a menu,
+            hours, and some details about the space. When someone asked a
+            question, the chatbot searched that information in Pinecone.
           </p>
           <p>
-            One thing I liked building was what the chatbot could do after it
-            answered. If you asked where the pub was, it could show a directions
-            button under the address. You could also book a table through
-            OpenTable without leaving the chat.
+            It could display buttons in the chat dynamically. If you asked where
+            the business was located, it could show a directions button under
+            the address. You could also book a table via opentable right in the
+            chat by entering the date, time, and number of people in your party.
           </p>
           <figure>
             <img
