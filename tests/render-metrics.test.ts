@@ -21,12 +21,17 @@ function timedContext(nanoseconds: number[], timers = true) {
 }
 
 test("GPU time is reported in milliseconds, with the slow tail at the 95th percentile", () => {
-  // Nineteen 5 ms frames and one 12 ms frame: the median is quick, the tail is not.
+  // Forty frames: mostly 5 ms, two at 12 ms and one 30 ms outlier that the 95th percentile ignores.
   const metrics = new RenderMetrics(
-    timedContext([...Array(19).fill(5_000_000), 12_000_000]),
+    timedContext([
+      ...Array(37).fill(5_000_000),
+      12_000_000,
+      12_000_000,
+      30_000_000,
+    ]),
   );
   // Each begin() collects the query the previous frame ended.
-  for (let frame = 0; frame <= 20; frame++) {
+  for (let frame = 0; frame <= 40; frame++) {
     metrics.begin();
     metrics.end();
   }

@@ -99,6 +99,23 @@ for (const [width, height] of [
           null,
           { timeout: 15_000 },
         );
+        // Orbit afloat too, where the camera sits lower and closer.
+        for (let i = 0; i < 6; i++) {
+          const x = width * 0.4,
+            y = height * 0.5;
+          await touch("touchStart", [{ x, y, id: 1 }]);
+          for (let j = 1; j <= 10; j++) {
+            await touch("touchMove", [
+              {
+                x: x + (width * 0.4 * j) / 10,
+                y: y + ((i % 2 ? -1 : 1) * height * 0.1 * j) / 10,
+                id: 1,
+              },
+            ]);
+            expectAircraftInFrame(await stats(page));
+          }
+          await touch("touchEnd");
+        }
         expect(errors).toEqual([]);
       });
   });

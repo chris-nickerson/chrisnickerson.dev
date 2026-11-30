@@ -27,7 +27,7 @@ for (const [width, height] of [
         const options = dialog.locator("[data-aircraft]");
         await expect(options).toHaveCount(3);
         if (id === "survey")
-          // Exactly what scripts/render-hangar-previews.ts writes, so a hand-edited preview is noticed.
+          // Each preview decodes at the width scripts/render-hangar-previews.ts writes.
           for (const option of await options.all())
             await expect(option.locator("img")).toHaveJSProperty(
               "naturalWidth",
