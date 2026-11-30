@@ -39,7 +39,8 @@ test("the aircraft moves on every displayed frame at 60, 120 and 144 Hz", async 
       for (let i = 0; i < 240; i++) {
         step(hz);
         const position = sim.aircraft.root.position;
-        if (position.distanceTo(previous) < 1e-7) frames[hz]++;
+        // NaN fails this test too: a pose that cannot be drawn is not motion.
+        if (!(position.distanceTo(previous) >= 1e-7)) frames[hz]++;
         previous = position.clone();
       }
     }

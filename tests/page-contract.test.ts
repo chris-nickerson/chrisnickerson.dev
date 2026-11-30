@@ -120,6 +120,9 @@ test("atlas pins project the three flight berths onto the baked relief plate", (
 
 test("every profile link is an HTTPS address", () => {
   // The page lists profile.links as written, so an insecure or relative address would ship.
-  for (const { label, url } of profile.links)
+  // "https:host/path" parses as a URL but a page resolves it as a relative path, so require the slashes.
+  for (const { label, url } of profile.links) {
+    assert.match(url, /^https:\/\/[^/]/, label);
     assert.equal(new URL(url).protocol, "https:", label);
+  }
 });

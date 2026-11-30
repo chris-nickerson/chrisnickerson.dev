@@ -41,9 +41,9 @@ test.describe("desktop", () => {
     );
     expect(
       await links.evaluateAll((anchors) =>
-        anchors.map((a) => a.getAttribute("href")),
+        anchors.map((a) => (a as HTMLAnchorElement).href),
       ),
-    ).toEqual(profile.links.map(({ url }) => url));
+    ).toEqual(profile.links.map(({ url }) => new URL(url).href));
     await page.keyboard.press("Escape");
 
     await page.getByRole("button", { name: "Go flying", exact: true }).click();
