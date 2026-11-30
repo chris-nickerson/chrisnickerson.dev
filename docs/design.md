@@ -6,7 +6,7 @@ The inlet gives the portfolio a place to explore, but it must never stand betwee
 
 The renderer and three.js are about 190 kB of compressed JavaScript and the inlet takes a moment to build, so the profile does not wait for them. `main.ts` fills in the profile and wires the dialogs, then imports `simulation.ts` on the next frame. An illustrated eclipse covers the scene while it loads and dissolves into the first live frame; the introduction, **Get to know me** and the skip link sit above it and work throughout.
 
-Every way the flight can fail ends on the same static page: a relief chart behind the profile, with the flight controls disabled and a note that flying needs WebGL 2. That page appears if WebGL 2 is missing or the GPU context is lost at any point. A slow download is different: if the renderer is still loading after eight seconds, the chart replaces the eclipse while the page keeps loading, and the flight takes over when it is ready. Without JavaScript, a short paragraph and the relief atlas link stand in.
+Every way the flight can fail ends on the same static page: a relief chart behind the profile, with the flight controls disabled and a note that flying needs WebGL 2. That page appears if WebGL 2 is missing or the GPU context is lost at any point. A slow download is different: if the renderer is still loading after eight seconds, the chart replaces the eclipse while the page keeps loading, and the flight takes over when it is ready. Without JavaScript, the page shows a short bio and profile links.
 
 Reduced motion keeps the eclipse still and opens the simulation paused. Sound starts only from a visitor's click.
 
@@ -47,4 +47,4 @@ The bow is drawn on a column of rain that stays on the far side of the inlet fro
 
 ## Assets
 
-The terrain, aircraft, swans, buildings, trees and sound are generated in code. Apart from the GhostHost screenshot and the sky panorama, the images are baked by the scripts in `scripts/`: the eclipse illustrations, the fallback chart, the hangar previews, and the relief atlas, which samples the flight terrain every six metres and lights it from two directions so the page can blend between them. The sky panorama (`src/storm-sky.webp`) was generated with OpenAI's image model and blended at the seam.
+The terrain, aircraft, swans, buildings, trees and sound are generated in code. The scripts in `scripts/` bake the eclipse illustrations, the fallback chart, and the hangar previews. The sky panorama (`src/storm-sky.webp`) was generated with OpenAI's image model and blended at the seam.

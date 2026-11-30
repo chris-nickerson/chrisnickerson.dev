@@ -4,7 +4,6 @@ export default defineConfig({
   build: {
     target: "es2022",
     rollupOptions: {
-      input: { index: "index.html", atlas: "atlas/index.html" },
       output: { manualChunks: { three: ["three"] } },
     },
   },

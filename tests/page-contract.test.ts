@@ -51,15 +51,11 @@ test("page buttons name a real dialog or place", () => {
 
 test("browser tests select elements and simulation members that exist", () => {
   const simulation = read("src/simulation.ts");
-  const atlas = read("atlas/index.html");
   let checked = 0;
   for (const { name, text } of browserTests) {
-    // A spec can move between the flight page and the atlas; Playwright reports a selector used on the wrong one.
-    const html = page + atlas;
-    const htmlIds = new Set(all(html, /\sid="([^"]+)"/g));
     for (const id of all(text, /["'`\s,(]#([a-z][\w-]*)/g)) {
       if (/^[0-9a-f]{3,8}$/.test(id)) continue;
-      assert.ok(htmlIds.has(id), `${name} selects #${id}`);
+      assert.ok(ids.has(id), `${name} selects #${id}`);
       checked++;
     }
     for (const [, attribute, value] of text.matchAll(
@@ -71,7 +67,7 @@ test("browser tests select elements and simulation members that exist", () => {
         continue;
       }
       assert.ok(
-        html.includes(`data-${attribute}="${value}"`),
+        page.includes(`data-${attribute}="${value}"`),
         `${name} selects [data-${attribute}="${value}"]`,
       );
     }
@@ -100,29 +96,20 @@ test("flight chart markers follow the inlet destinations at eight metres per pix
   }
 });
 
-test("atlas pins project the three flight berths onto the baked relief plate", () => {
-  // The projection and plate size repeat those in scripts/bake-relief.py, which wrote the pins.
-  const pins = JSON.parse(read("src/atlas/positions.json"));
-  assert.deepEqual(Object.keys(pins).sort(), Object.keys(places).sort());
-  const azimuth = (29 * Math.PI) / 180;
-  const tilt = (31 * Math.PI) / 180;
-  for (const [id, { berth }] of Object.entries(places)) {
-    const across = Math.cos(azimuth) * berth.x - Math.sin(azimuth) * berth.z;
-    const depth = Math.sin(azimuth) * berth.x + Math.cos(azimuth) * berth.z;
-    const x = ((840 + 0.146 * across) / 1800) * 100;
-    const y = ((650 + 0.146 * Math.sin(tilt) * depth) / 1130) * 100;
-    assert.ok(
-      Math.abs(pins[id][0] - x) < 0.001 && Math.abs(pins[id][1] - y) < 0.001,
-      id,
-    );
-  }
-});
-
 test("every profile link is an HTTPS address", () => {
   // The page lists profile.links as written, so an insecure or relative address would ship.
   // "https:host/path" parses as a URL but a page resolves it as a relative path, so require the slashes.
   for (const { label, url } of profile.links) {
     assert.match(url, /^https:\/\/[^/]/i, label);
     assert.equal(new URL(url).protocol, "https:", label);
+  }
+});
+
+test("external links in the page open in a new tab without an opener", () => {
+  for (const [tag, url] of page.matchAll(
+    /<a\s[^>]*?\bhref="(https?:\/\/[^"]+)"[^>]*>/g,
+  )) {
+    assert.match(tag, /\btarget="_blank"/, url);
+    assert.match(tag, /\brel="[^"]*\bnoopener\b/, url);
   }
 });

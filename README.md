@@ -1,6 +1,6 @@
 # After Rain
 
-The source of [chrisnickerson.dev](https://chrisnickerson.dev), Chris Nickerson's portfolio. The page opens over an alpine inlet with a floatplane flying through it. **Get to know me** leads to three short stories; **Go flying** hands you the controls. You can land on the water, water the hillsides from the air, fly at night, or open the relief atlas of the terrain.
+The source of [chrisnickerson.dev](https://chrisnickerson.dev), Chris Nickerson's portfolio. The page opens over an alpine inlet with a floatplane flying through it. **Get to know me** leads to three short stories; **Go flying** hands you the controls. You can land on the water, water the hillsides from the air, or fly at night.
 
 ![The inlet at the opening of the page](docs/inlet.webp)
 
@@ -41,6 +41,6 @@ The browser tests render the inlet on the GPU, so they run locally rather than i
 - `src/terrain.ts` defines the height of the land. `src/world.ts` builds the terrain, forest, water and sky from it.
 - `src/hydrology.ts` moves water across the watershed, and `src/watershed-store.ts` saves it in `localStorage`.
 - `src/rainbow.ts` computes the rainbow's colours; `src/shower.ts` and `src/shaders.ts` draw it.
-- `src/atlas/` and `atlas/index.html` are the relief atlas. The [scripts](scripts/README.md) regenerate its plates and the other baked images.
+- The [scripts](scripts/README.md) regenerate the baked images.
 
 The site is static. Cloudflare Pages deploys `main`. Three.js ships with its [license notice](public/THIRD_PARTY_NOTICES.txt).
