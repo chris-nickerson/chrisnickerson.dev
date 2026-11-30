@@ -3,7 +3,7 @@ import * as T from "three";
 import { groves } from "./rainrun";
 import { terrainHeight, fbm, smoothstep, WORLD_SIZE } from "./terrain";
 
-// The same ecological envelope colours the understory and places the actual canopy.
+// The same envelope colours the understory and places the trees.
 export function forestCover(x: number, z: number, y: number, slope: number) {
   const clearing = groves.reduce(
     (amount, g) =>
@@ -27,7 +27,8 @@ export function forestCover(x: number, z: number, y: number, slope: number) {
   );
 }
 
-/** A small, CPU-baked terrain horizon map. No per-pixel terrain raymarch or network asset. */
+/** A CPU-baked map of sun shelter, forest cover and depth, plus wind exposure from `ValleyWind`.
+ * The terrain, trees and water all sample it. */
 export function landscapeMap(sun: T.Vector3, seed: number) {
   const n = 320,
     heights = new Float32Array(n * n),

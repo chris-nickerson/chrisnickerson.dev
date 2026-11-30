@@ -49,7 +49,7 @@ export function canopyFootprints(
   return map;
 }
 
-/** Original needle-and-branch rasterization, used on crossed foliage planes. No image assets. */
+/** Distant trees: three crossed planes carrying rasterized needles and branches. */
 export function createCanopy() {
   const canvas = document.createElement("canvas");
   canvas.width = 384 * 3;
@@ -142,8 +142,7 @@ export function createCanopy() {
   return { geometry, texture };
 }
 
-/** Needle-bearing branches in three dimensions, rather than whole-tree cards.
- * The branch atlas is original rasterized geometry and shared by every near tree. */
+/** Near trees: needle-bearing branches in three dimensions, all sharing one rasterized branch texture. */
 export function createNearCanopy() {
   const canvas = document.createElement("canvas");
   canvas.width = 512;

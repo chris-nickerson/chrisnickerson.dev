@@ -317,7 +317,7 @@ export function createAirframe(name: string) {
     }
     rod([-2.15, -2.68, -1.45], [2.15, -2.68, -1.45], 0.065, metal);
     rod([-2.15, -2.68, 1.25], [2.15, -2.68, 1.25], 0.065, metal);
-    // Chine-sided float hulls with a genuine step, upswept bow and tapered stern.
+    // Chine-sided float hulls with a planing step, upswept bow and tapered stern.
     const floatMetal = new T.MeshStandardMaterial({
       color: 0xc5cbc8,
       roughness: 0.31,
@@ -509,7 +509,7 @@ export function createAirframe(name: string) {
     disc.castShadow = false;
   }
   function finish(elevator: T.Group, rudders: T.Group[]) {
-    // Functional spray manifold retains the original nozzle locations.
+    // The spray bar under the wing, where released water leaves the aircraft.
     rod([-5, -0.8, 1], [5, -0.8, 1], 0.055, metal);
     for (let x = -5; x <= 5; x++) rod([x, -0.8, 1], [x, -1.1, 1], 0.055, brass);
     // Stationary hardware is baked into one mesh per material, including all fasteners.

@@ -2,7 +2,7 @@ import * as T from "three";
 import { terrainHeight, seededRandom, fbm } from "./terrain";
 import { places } from "./places";
 
-/** Shore stones and bent reeds: limited to the places where someone can actually see them. */
+/** Shore stones and bent reeds, placed only around the berths where the camera comes close. */
 export function createShoreDetail(scene: T.Scene) {
   const random = seededRandom(71);
   type Placement = { x: number; y: number; z: number; s: number };

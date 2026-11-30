@@ -22,7 +22,7 @@ export function createAircraft(id: AircraftId = "survey") {
     leather,
     wood,
   } = airframe;
-  // Longitudinal cross sections, with a real cut-out in the upper fuselage.
+  // Longitudinal cross sections, with the cockpit cut out of the upper fuselage.
   const profile = new T.CatmullRomCurve3([
     new T.Vector3(0.73, 0.75, -4.4),
     new T.Vector3(0.98, 0.99, -3.15),
@@ -172,7 +172,7 @@ export function createAircraft(id: AircraftId = "survey") {
     rod([side * 0.65, 0.65, -2], [side * 1.7, 2.12, -2.05], 0.065, petrol);
     rod([side * 0.7, 0.72, -0.1], [side * 1.7, 2.12, 0.2], 0.065, petrol);
   }
-  // Elliptical tailplane and a swept, bevelled fin rather than flattened spheres.
+  // Elliptical tailplane and a swept, bevelled fin.
   wing(7.3, 1.65, 0.12, 5.05, cream);
   const finShape = new T.Shape();
   finShape.moveTo(-1.1, 0);
@@ -214,7 +214,7 @@ export function createAircraft(id: AircraftId = "survey") {
   ellipsoid(0, 0.55, 0.2, 0.07, 0.87, 0.4, enamel, rudder);
   for (const side of [-1, 1])
     rod([0, 1.75, 5.25], [side * 2.9, 0.18, 5.15], 0.016, metal);
-  // Recessed cockpit tub, leather coaming, seat, harness and an original gauge panel.
+  // Recessed cockpit tub, leather coaming, seat, harness and gauge panel.
   const cockpitPoints: T.Vector3[] = [];
   for (let i = 0; i < 64; i++) {
     const a = (i / 64) * Math.PI * 2,
