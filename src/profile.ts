@@ -21,7 +21,7 @@ Taylor and I like to get outside here in California, and we travel together when
   email: "",
   resume: "",
   links: [
-    { label: "View source", url: "https://github.com/chris-nickerson/chrisnickerson.dev" },
+    { label: "View source", url: "https://github.com/chris-nickerson/homepage" },
   ],
 };
 export const isConfigured = (value: string) =>
