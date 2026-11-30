@@ -74,7 +74,8 @@ for (const [width, height] of [
           await expect(
             page.getByRole("heading", { name: "GhostHost", exact: true }),
           ).toBeVisible();
-          // The screenshot loads and has at least as many pixels as it is drawn across.
+          // The screenshot shows, and has at least as many pixels as it is drawn across.
+          await expect(page.locator("#story-body img")).toBeVisible();
           await expect
             .poll(() =>
               page
