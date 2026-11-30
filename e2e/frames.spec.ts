@@ -120,16 +120,22 @@ test("GPU timings lower the pixel ratio and let it recover", async ({
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
     return {
-      renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "",
+      renderer: info
+        ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
+        : "",
+      timerQueries: !!gl.getExtension("EXT_disjoint_timer_query_webgl2"),
       measured: sim.renderMetrics.gpu(),
     };
   });
-  if (browserName === "chromium") {
-    expect(gpu.renderer, "the suite needs a hardware GPU").not.toMatch(
-      /SwiftShader|llvmpipe|software/i,
-    );
-    expect(gpu.measured, "timer queries report GPU time").not.toBeNull();
-  }
+  expect(gpu.renderer, "the browser names its GPU").not.toBe("");
+  expect(gpu.renderer, "the suite needs a hardware GPU").not.toMatch(
+    /SwiftShader|llvmpipe|software/i,
+  );
+  // Chromium exposes GPU timer queries; WebKit does not, and adaptive quality then uses frame times alone.
+  if (browserName === "chromium") expect(gpu.timerQueries).toBe(true);
+  expect(gpu.measured !== null, "timer queries report GPU time").toBe(
+    gpu.timerQueries,
+  );
 
   const ratios = await page.evaluate(() => {
     const { probe: sim, step } = window as unknown as {

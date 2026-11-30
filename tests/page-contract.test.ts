@@ -50,6 +50,11 @@ test("page buttons name a real dialog or place", () => {
 test("browser tests select elements and simulation members that exist", () => {
   const simulation = read("src/simulation.ts");
   const atlas = read("atlas/index.html");
+  const runtimeData = new Set(
+    sources("src", /\.ts$/).flatMap(({ text }) =>
+      all(text, /\.dataset\.(\w+)\s*=/g),
+    ),
+  );
   let checked = 0;
   for (const { name, text } of browserTests) {
     // A spec can move between the flight page and the atlas; Playwright reports a selector used on the wrong one.
@@ -62,11 +67,14 @@ test("browser tests select elements and simulation members that exist", () => {
     }
     for (const [, attribute, value] of text.matchAll(
       /\[data-(\w+)="([a-z-]+)"\]/g,
-    ))
+    )) {
+      // Attributes the source sets at runtime, like the hangar's data-aircraft, are not in the HTML.
+      if (runtimeData.has(attribute)) continue;
       assert.ok(
         html.includes(`data-${attribute}="${value}"`),
         `${name} selects [data-${attribute}="${value}"]`,
       );
+    }
     for (const member of all(text, /\bsim\.(\w+)/g)) {
       assert.match(
         simulation,

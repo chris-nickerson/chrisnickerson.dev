@@ -20,7 +20,7 @@ The shadow map and the materials seen on the water are also prepared at startup.
 
 Physics runs at a fixed 60 Hz, so a seed (`?seed=42`) replays the same automatic flight on any display. On faster displays the renderer interpolates between the last two physics poses (`flight-presentation.ts`). That costs one tick of latency and keeps motion even at 120 or 144 Hz; extrapolating instead would push the floats through the water at touchdown. Any jump across the map (a visit, a rain run, the edge of the world) resets the pose history so nothing is drawn in between.
 
-Landing is part of the ordinary flight model, not a scripted animation. When a pilot's floats reach water deep enough to land on, `Flight` switches to a buoyancy and drag model; pitch, bank and power then decide whether the touchdown is gentle. **Fly in** is different: it is a guided approach that starts 190 m from the berth, long enough to show the flare and short enough to reach the story in about six seconds. Tests hold both to the terrain: every approach lane must be clear water as wide as the floats.
+Landing is part of the ordinary flight model, not a scripted animation. When a pilot's floats reach water deep enough to land on, `Flight` switches to a buoyancy and drag model. Bank and pitch decide when the floats touch, and the sink rate at that moment decides whether the landing was gentle. **Fly in** is different: it is a guided approach that starts 190 m from the berth, long enough to show the flare and short enough to reach the story in about six seconds. Tests hold both to the terrain: every approach lane must be clear water as wide as the floats.
 
 ## One wind field
 
