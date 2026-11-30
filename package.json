@@ -10,8 +10,8 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.tools.json",
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
-    "format": "git ls-files -z | xargs -0 prettier --write --ignore-unknown",
-    "format:check": "git ls-files -z | xargs -0 prettier --check --ignore-unknown"
+    "format": "git ls-files -z | xargs -0 prettier --write --ignore-unknown --ignore-path=",
+    "format:check": "git ls-files -z | xargs -0 prettier --check --ignore-unknown --ignore-path="
   },
   "dependencies": {
     "three": "^0.180.0"

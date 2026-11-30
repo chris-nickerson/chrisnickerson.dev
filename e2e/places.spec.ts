@@ -79,9 +79,13 @@ for (const [width, height] of [
           await expect(page.locator("#story-body > p")).toHaveText(
             profile.personalNotes.split(/\n\s*\n/),
           );
-          await expect(page.locator("#story-body a")).toHaveCount(
-            profile.links.length,
-          );
+          expect(
+            await page
+              .locator("#story-body a")
+              .evaluateAll((anchors) =>
+                anchors.map((a) => a.getAttribute("href")),
+              ),
+          ).toEqual(profile.links.map(({ url }) => url));
         }
         await story.evaluate((sheet) => (sheet.scrollTop = sheet.scrollHeight));
         await expect(story.locator(".close")).toBeInViewport({ ratio: 1 });
@@ -156,7 +160,17 @@ for (const [width, height] of [
         await expect(page.locator("#story")).toBeVisible();
         if (phone && id === "workshop") {
           // Turning on reduced motion while a story is open keeps the flight paused when it closes.
+          // Close only after the page has seen the change, so the open sheet has to remember it.
+          await page.evaluate(() =>
+            matchMedia("(prefers-reduced-motion: reduce)").addEventListener(
+              "change",
+              () => Object.assign(window, { motionChanged: true }),
+              { once: true },
+            ),
+          );
           await page.emulateMedia({ reducedMotion: "reduce" });
+          await page.waitForFunction(() => "motionChanged" in window);
+          await expect(page.locator("#story")).toBeVisible();
           await page.keyboard.press("Escape");
           // Safari does not focus a button when it is clicked, so there it has no focus to return.
           if (browserName === "chromium")

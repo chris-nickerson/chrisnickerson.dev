@@ -1,0 +1,155 @@
+import { expect, test, type Page } from "@playwright/test";
+import { startProbe } from "./support";
+
+test.use({ viewport: { width: 1440, height: 900 } });
+
+/** Defines `step(hz)` on the page: one display frame of the probe at that rate, on a clock the test owns. */
+function installClock(page: Page) {
+  return page.evaluate(() => {
+    const sim = (window as unknown as { probe: any }).probe;
+    sim.setPaused(false);
+    let clock = 1000;
+    sim.last = clock;
+    Object.assign(window, {
+      step(hz: number) {
+        clock += 1000 / hz;
+        sim.animate(clock);
+        cancelAnimationFrame(sim.frame);
+      },
+    });
+  });
+}
+
+test("the aircraft moves on every displayed frame at 60, 120 and 144 Hz", async ({
+  page,
+}) => {
+  await startProbe(page);
+  await installClock(page);
+  const stationary = await page.evaluate(() => {
+    const { probe: sim, step } = window as unknown as {
+      probe: any;
+      step: (hz: number) => void;
+    };
+    const frames: Record<number, number> = {};
+    for (const hz of [60, 120, 144]) {
+      // Settle on the new rate first; the measurement is of steady flight.
+      step(hz);
+      let previous = sim.aircraft.root.position.clone();
+      frames[hz] = 0;
+      for (let i = 0; i < 240; i++) {
+        step(hz);
+        const position = sim.aircraft.root.position;
+        if (position.distanceTo(previous) < 1e-7) frames[hz]++;
+        previous = position.clone();
+      }
+    }
+    return frames;
+  });
+  expect(stationary, "frames that repeat the previous pose").toEqual({
+    60: 0,
+    120: 0,
+    144: 0,
+  });
+});
+
+test("a cut draws the aircraft at its new place on the first frame", async ({
+  page,
+}) => {
+  await startProbe(page);
+  await installClock(page);
+  const cuts = await page.evaluate(() => {
+    const { probe: sim, step } = window as unknown as {
+      probe: any;
+      step: (hz: number) => void;
+    };
+    const gap = () =>
+      sim.aircraft.root.position.distanceTo(sim.flight.position);
+    sim.startRainRun(0, true);
+    step(60);
+    sim.flight.position.x = 6801;
+    // Two physics ticks, so the frame crosses the edge of the world and then draws.
+    step(30);
+    const boundary = {
+      assisted: sim.flight.assisted,
+      rainRun: sim.rainRun.active,
+      accumulator: sim.accumulator,
+      gap: gap(),
+    };
+    sim.visit("dock");
+    const visit = gap();
+    sim.depart();
+    const departure = gap();
+
+    sim.setPaused(true);
+    const before = sim.aircraft.root.position.toArray();
+    sim.look.drag(0.7, 0.2, 1);
+    sim.updateCamera(0, true);
+    sim.setMap(true);
+    const still = sim.aircraft.root.position.toArray();
+    return { boundary, visit, departure, before, still };
+  });
+  expect(cuts.boundary, "the edge of the world ends the rain run").toEqual({
+    assisted: true,
+    rainRun: false,
+    accumulator: 0,
+    gap: 0,
+  });
+  expect(cuts.visit).toBe(0);
+  expect(cuts.departure).toBe(0);
+  expect(cuts.still, "orbiting and the map leave a paused aircraft").toEqual(
+    cuts.before,
+  );
+});
+
+test("GPU timings lower the pixel ratio and let it recover", async ({
+  page,
+  browserName,
+}) => {
+  await startProbe(page);
+  await installClock(page);
+  const gpu = await page.evaluate(async () => {
+    const { probe: sim, step } = window as unknown as {
+      probe: any;
+      step: (hz: number) => void;
+    };
+    const gl: WebGL2RenderingContext = sim.renderer.getContext();
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    // Query results only become available between tasks, so let the page breathe between frames.
+    for (let i = 0; i < 30; i++) {
+      step(60);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    return {
+      renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "",
+      measured: sim.renderMetrics.gpu(),
+    };
+  });
+  if (browserName === "chromium") {
+    expect(gpu.renderer, "the suite needs a hardware GPU").not.toMatch(
+      /SwiftShader|llvmpipe|software/i,
+    );
+    expect(gpu.measured, "timer queries report GPU time").not.toBeNull();
+  }
+
+  const ratios = await page.evaluate(() => {
+    const { probe: sim, step } = window as unknown as {
+      probe: any;
+      step: (hz: number) => void;
+    };
+    // Frames cost nothing here; the injected timings decide.
+    sim.render = () => {};
+    const base = sim.renderer.getPixelRatio();
+    const run = (seconds: number) => {
+      for (let i = 0; i < seconds * 60; i++) step(60);
+    };
+    sim.renderMetrics.gpu = () => ({ medianMs: 30, p95Ms: 32 });
+    run(9);
+    const lowered = sim.renderer.getPixelRatio();
+    sim.renderMetrics.gpu = () => ({ medianMs: 6, p95Ms: 7 });
+    run(36);
+    return { base, lowered, recovered: sim.renderer.getPixelRatio() };
+  });
+  expect(ratios.lowered).toBeLessThan(ratios.base);
+  expect(ratios.recovered).toBeGreaterThan(ratios.lowered);
+  expect(ratios.recovered).toBeLessThanOrEqual(ratios.base);
+});

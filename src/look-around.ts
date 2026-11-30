@@ -51,7 +51,7 @@ export class LookAround {
       };
       const up = (m: PointerEvent) => {
         if (m.pointerId !== this.pointer) return;
-        // Only a finger lifted while still moving flings the view.
+        // Only a pointer released while still moving flings the view.
         if (m.type !== "pointerup" || m.timeStamp - t > 90 || still())
           this.velocity = 0;
         this.pointer = undefined;

@@ -3,7 +3,7 @@ import {
   collectErrors,
   rgbDifference,
   sceneSamples,
-  simulationModule,
+  startProbe,
   stats,
 } from "./support";
 
@@ -113,23 +113,9 @@ test.describe("night lighting", () => {
       browserName !== "chromium",
       "pixel counts are calibrated on Chromium",
     );
-    // The page loads the production chunk, then ?fallback leaves the page to a renderer this test drives by hand.
-    const [module] = await Promise.all([
-      page.waitForRequest(simulationModule),
-      page.goto("./?seed=42"),
-    ]);
-    await page.goto("./?seed=42&fallback");
-    await page.locator(".fallback-mode").waitFor();
-    const lit = await page.evaluate(async (url) => {
-      const { Simulation } = await import(url);
-      const host = document.createElement("div");
-      host.style.cssText = "position:fixed;inset:0";
-      document.body.append(host);
-      // The probe reaches past the public API to stop the loop and aim the camera.
-      const sim = await Simulation.create(host, true, "survey");
-      cancelAnimationFrame(sim.frame);
-      while (!sim.stats().skyReady)
-        await new Promise((resolve) => setTimeout(resolve, 50));
+    await startProbe(page);
+    const lit = await page.evaluate(() => {
+      const sim = (window as unknown as { probe: any }).probe;
       sim.setNight(true);
       const gl: WebGL2RenderingContext = sim.renderer.getContext();
       function pixels(x: number, y: number, width: number, height: number) {
@@ -186,7 +172,7 @@ test.describe("night lighting", () => {
           marker[i + 1] - dark[i + 1] > 25 && marker[i + 1] - marker[i] > 8,
       );
       return { aurora, landing, lighthouse, dockLamp };
-    }, module.url());
+    });
     // Each minimum is a small fraction of what the scene draws (about 44,000, 730, 600 and 270 pixels),
     // so a light that goes missing fails while a change of shade does not.
     expect(lit.aurora, "a green aurora in the north sky").toBeGreaterThan(800);
