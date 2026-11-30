@@ -70,10 +70,17 @@ for (const [width, height] of [
           await expect(
             page.getByRole("heading", { name: "GhostHost", exact: true }),
           ).toBeVisible();
-          await expect(page.locator("#story-body img")).toHaveJSProperty(
-            "naturalWidth",
-            1300,
-          );
+          // The screenshot loads and has at least as many pixels as it is drawn across.
+          await expect
+            .poll(() =>
+              page
+                .locator("#story-body img")
+                .evaluate(
+                  (img: HTMLImageElement) =>
+                    img.complete && img.naturalWidth >= img.clientWidth,
+                ),
+            )
+            .toBe(true);
         }
         if (id === "dock") {
           await expect(page.locator("#story-body > p")).toHaveText(

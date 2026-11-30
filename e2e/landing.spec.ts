@@ -19,6 +19,7 @@ async function overlap(page: Page, a: string, b: string) {
 for (const [width, height] of [
   [1440, 900],
   [390, 844],
+  [320, 568],
 ]) {
   test.describe(`${width}×${height}`, () => {
     test.use({ viewport: { width, height } });
