@@ -109,9 +109,17 @@ test.describe("desktop", () => {
     ).toBeVisible();
     await page.getByRole("button", { name: /Watch it grow/ }).click();
     const groundBefore = await stats(page);
-    await page.waitForTimeout(13_000);
+    await page.waitForFunction(
+      (ground) => window.__AFTER_RAIN__!.stats().groundTime > ground + 120,
+      groundBefore.groundTime,
+      { timeout: 30_000 },
+    );
     const growth = await stats(page);
-    expect(growth.groundTime - groundBefore.groundTime).toBeGreaterThan(120);
+    // Ground time runs twelve times faster than flight time while growing.
+    expect(
+      (growth.groundTime - groundBefore.groundTime) /
+        (growth.elapsed - groundBefore.elapsed),
+    ).toBeGreaterThan(10);
     // The opening crosses open water, so the earlier release counts as sea discharge.
     expect(growth.delivered).toBeGreaterThan(0);
     await page.reload();
