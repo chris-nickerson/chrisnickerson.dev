@@ -11,7 +11,7 @@ import { RenderMetrics } from "./render-metrics";
 import { compositeFragment, screenVertex } from "./composite";
 import { Shower } from "./shower";
 import { Flight, type FlightInput } from "./flight";
-import { SAVE_KEY, Watershed, GRID } from "./hydrology";
+import { SAVE_KEY, Watershed } from "./hydrology";
 import { createWorld } from "./world";
 import { nextTask } from "./startup";
 import { createAircraft } from "./aircraft";
@@ -23,7 +23,7 @@ import { RainRun, createGroves } from "./rainrun";
 import { SurfaceSpray } from "./surface-spray";
 import { WaterRelease } from "./water-release";
 import { Arrival } from "./arrival";
-import { clamp, terrainHeight, WORLD_SIZE } from "./terrain";
+import { clamp, terrainHeight } from "./terrain";
 
 export type Quality = "auto" | "high" | "low";
 
@@ -85,7 +85,6 @@ export class Simulation {
   }
   quality: Quality = "auto";
   fps = 60;
-  frameTime = 16.7;
   frames = 0;
   elapsed = 0;
   onUpdate?: (s: Simulation) => void;
@@ -135,7 +134,7 @@ export class Simulation {
   static async create(
     host: HTMLElement,
     reduced: boolean,
-    aircraftId: AircraftId = "survey",
+    aircraftId: AircraftId,
   ) {
     const simulation = new Simulation(host, reduced, aircraftId);
     await simulation.start();
@@ -144,7 +143,7 @@ export class Simulation {
   private constructor(
     private host: HTMLElement,
     reduced: boolean,
-    public aircraftId: AircraftId = "survey",
+    public aircraftId: AircraftId,
   ) {
     this.low =
       matchMedia("(max-width: 700px)").matches ||
@@ -176,7 +175,6 @@ export class Simulation {
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = T.PCFSoftShadowMap;
       this.renderer.shadowMap.autoUpdate = false;
-      this.renderer.info.autoReset = false;
       this.renderer.outputColorSpace = T.SRGBColorSpace;
       this.renderer.toneMapping = T.ACESFilmicToneMapping;
       this.renderer.toneMappingExposure = 0.94;
@@ -742,7 +740,6 @@ export class Simulation {
   }
   private render(prepareLanding = false) {
     this.renderMetrics.begin();
-    this.renderer.info.reset();
     const shadowStrength =
       prepareLanding || this.arrival || this.flight.onWater
         ? 1
@@ -766,7 +763,7 @@ export class Simulation {
     this.runoff.animate(visualTime, this.viewMix);
     this.rivers.update(visualTime, this.watershed.delivered);
     this.landmarks.update(visualTime, this.presentation.position);
-    this.weather.update(visualTime, 0);
+    this.weather.update(visualTime);
     this.shower.update(
       visualTime,
       this.camera.position,
@@ -850,7 +847,7 @@ export class Simulation {
         const next = this.adaptiveQuality.nextRatio(
           current,
           this.basePixelRatio,
-          () => this.renderMetrics.stats().gpu,
+          () => this.renderMetrics.gpu(),
         );
         if (next !== current) {
           this.renderer.setPixelRatio(next);
@@ -864,8 +861,7 @@ export class Simulation {
     this.uiClock += rawDelta;
     if (this.uiClock > 0.3) {
       this.uiClock = 0;
-      this.frameTime = this.adaptiveQuality.meanFrameMs;
-      this.fps = 1000 / this.frameTime;
+      this.fps = 1000 / this.adaptiveQuality.meanFrameMs;
       this.onUpdate?.(this);
     }
   };
@@ -926,46 +922,28 @@ export class Simulation {
     this.useEnvironment();
     if (this.paused) this.render();
   }
+  /** The state the browser tests in e2e/ read. */
   stats() {
     return {
       ready: this.ready,
       skyReady: Boolean(this.panorama),
       night: this.night,
+      paused: this.paused,
       aircraftId: this.aircraftId,
-      migration: {
-        seed: this.seed,
-        route: this.migration.kind,
-        caller: this.migration.caller.toArray(),
-        exposure: this.flight.exposure,
-        lift: this.flight.risingAir,
-      },
-      fps: Math.round(this.fps * 10) / 10,
-      frameTime: this.frameTime,
-      renderedFrames: this.frames,
-      drawCalls: this.renderer.info.render.calls,
-      triangles: this.renderer.info.render.triangles,
+      seed: this.seed,
       pixelRatio: this.renderer.getPixelRatio(),
-      antialiasSamples: this.opaqueTarget.samples,
-      rendering: this.renderMetrics.stats(),
-      cloudResolution: [this.cloudTarget.width, this.cloudTarget.height],
       rainbow: this.shower.stats((p) => this.project(p), this.camera.position),
-      trees: this.world.treeCount,
-      headwaters: this.rivers.count,
       rainRun: this.rainRun.stats(),
-      onWater: this.flight.onWater,
-      waterTime: this.flight.waterTime,
-      throttle: this.flight.throttle,
-      sink: this.flight.velocity.y,
-      heading: this.flight.heading,
-      landingCount: this.flight.landingCount,
-      takingOff: this.flight.takingOff,
-      shoreBlocked: this.flight.shoreBlocked,
+      arrival: this.arrival
+        ? { place: this.arrival.place, stage: this.arrival.stage }
+        : null,
       manualApproach: this.manualApproach ?? null,
-      look: {
-        yaw: this.orbit,
-        tilt: this.tilt,
-        dragging: this.dragPointer !== undefined,
-      },
+      assisted: this.flight.assisted,
+      onWater: this.flight.onWater,
+      position: this.flight.position.toArray(),
+      heading: this.flight.heading,
+      throttle: this.flight.throttle,
+      look: { yaw: this.orbit, dragging: this.dragPointer !== undefined },
       aircraftBounds: this.aircraftBounds(),
       camera: {
         view: this.camera.matrixWorldInverse.toArray(),
@@ -980,22 +958,10 @@ export class Simulation {
           ),
         ),
       },
-      arrival: this.arrival
-        ? { place: this.arrival.place, stage: this.arrival.stage }
-        : null,
-      paused: this.paused,
-      map: this.map,
-      assisted: this.flight.assisted,
-      position: this.flight.position.toArray(),
-      speed: this.flight.speed,
       delivered: this.watershed.delivered,
-      wateredCells: this.watershed.wateredCells,
       storageAvailable: this.storageAvailable,
-      worldSize: WORLD_SIZE,
-      gridSize: GRID,
       elapsed: this.elapsed,
       groundTime: this.groundTime,
-      growing: this.growing,
     };
   }
   stop() {

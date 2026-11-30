@@ -22,13 +22,11 @@ export class Flight {
   pitch = 0;
   speed = 53;
   throttle = 0.65;
-  distance = 0;
   elapsed = 0;
   onWater = false;
   waterTime = 0;
   landingCount = 0;
   touchdownSink = 0;
-  touchdownSpeed = 0;
   takingOff = false;
   shoreBlocked = false;
   private takeoffTrim = 0;
@@ -39,7 +37,6 @@ export class Flight {
     return new Vector3(riverCenter(z) - 850 - Math.sin(t) * 450, 0, z);
   });
   assisted = true;
-  lastRecovery = -100;
   wind = new Vector3();
   private forward = new Vector3();
   private lift = new Vector3();
@@ -187,7 +184,6 @@ export class Flight {
       if (this.position.y < floor) {
         this.position.y = floor;
         this.velocity.y = Math.max(8, this.velocity.y);
-        this.lastRecovery = this.elapsed;
       }
     }
     this.position.y = Math.min(2700, this.position.y);
@@ -195,7 +191,6 @@ export class Flight {
       Math.abs(this.position.x) > 6800 || Math.abs(this.position.z) > 6800;
     if (outside) this.reset();
     this.speed = this.velocity.length();
-    this.distance += this.speed * dt;
     if (outside) return "boundary-reset";
   }
   private floatsReachWater(ground: number) {
@@ -217,7 +212,6 @@ export class Flight {
     this.waterTime = 0;
     this.landingCount++;
     this.touchdownSink = Math.max(0, -this.velocity.y);
-    this.touchdownSpeed = this.speed;
     this.velocity.y = Math.max(-2, this.velocity.y);
     this.position.y = Math.max(FLOAT_HEIGHT - 0.8, this.position.y);
     this.throttle = 0; // Idle on contact, then let the pilot taxi or power up.
@@ -297,7 +291,6 @@ export class Flight {
     this.euler.set(this.pitch, -this.heading, this.bank);
     this.quaternion.setFromEuler(this.euler);
     this.speed = this.velocity.length();
-    this.distance += this.speed * dt;
   }
   reset() {
     this.inletStart = undefined;

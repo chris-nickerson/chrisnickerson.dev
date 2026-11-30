@@ -3,7 +3,7 @@ import { createAirframe } from "./airframe";
 import { buildMonoplane } from "./monoplanes";
 import { fleet, type AircraftId } from "./fleet";
 
-export function createAircraft(id: AircraftId = "survey") {
+export function createAircraft(id: AircraftId) {
   const airframe = createAirframe(fleet[id].name);
   airframe.addFloats();
   if (id !== "survey") return buildMonoplane(airframe, id);
