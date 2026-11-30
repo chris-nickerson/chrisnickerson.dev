@@ -80,6 +80,7 @@ async function differenceFromApproved(
 /** Banks right then left with the keyboard, or with the touch stick in portrait. */
 async function steerBothWays(page: Page, portrait: boolean) {
   const touch = portrait ? await touchscreen(page) : undefined;
+  if (portrait) await expect(page.locator("#joystick")).toBeVisible();
   const stick = portrait
     ? (await page.locator("#joystick").boundingBox())!
     : undefined;

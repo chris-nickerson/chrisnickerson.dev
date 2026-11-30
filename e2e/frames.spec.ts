@@ -84,9 +84,10 @@ test("a cut draws the aircraft at its new place on the first frame", async ({
     const before = sim.aircraft.root.position.toArray();
     sim.look.drag(0.7, 0.2, 1);
     sim.updateCamera(0, true);
+    const orbited = sim.aircraft.root.position.toArray();
     sim.setMap(true);
-    const still = sim.aircraft.root.position.toArray();
-    return { boundary, visit, departure, before, still };
+    const mapped = sim.aircraft.root.position.toArray();
+    return { boundary, visit, departure, before, orbited, mapped };
   });
   expect(cuts.boundary, "the edge of the world ends the rain run").toEqual({
     assisted: true,
@@ -96,9 +97,10 @@ test("a cut draws the aircraft at its new place on the first frame", async ({
   });
   expect(cuts.visit).toBe(0);
   expect(cuts.departure).toBe(0);
-  expect(cuts.still, "orbiting and the map leave a paused aircraft").toEqual(
+  expect(cuts.orbited, "orbiting leaves a paused aircraft").toEqual(
     cuts.before,
   );
+  expect(cuts.mapped, "the map leaves a paused aircraft").toEqual(cuts.before);
 });
 
 test("GPU timings lower the pixel ratio and let it recover", async ({
