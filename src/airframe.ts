@@ -509,7 +509,8 @@ export function createAirframe(name: string) {
     disc.castShadow = false;
   }
   function finish(elevator: T.Group, rudders: T.Group[]) {
-    // The spray bar and its nozzles under the lower wing.
+    // The spray bar. Its nozzle tips, at y = -1.1 before the airframe doubles in size, sit where
+    // WaterRelease starts its drops.
     rod([-5, -0.8, 1], [5, -0.8, 1], 0.055, metal);
     for (let x = -5; x <= 5; x++) rod([x, -0.8, 1], [x, -1.1, 1], 0.055, brass);
     // Stationary hardware is baked into one mesh per material, including all fasteners.

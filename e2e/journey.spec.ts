@@ -174,7 +174,7 @@ test.describe("desktop", () => {
     const origin = new URL(baseURL!).origin;
     expect(
       requests.filter(
-        (url) => !url.startsWith(origin) && !url.startsWith("data:"),
+        (url) => !url.startsWith("data:") && new URL(url).origin !== origin,
       ),
       "the flight loads nothing from other origins",
     ).toEqual([]);
