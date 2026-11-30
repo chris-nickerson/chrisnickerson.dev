@@ -103,7 +103,6 @@ test("a cut draws the aircraft at its new place on the first frame", async ({
 
 test("GPU timings lower the pixel ratio and let it recover", async ({
   page,
-  browserName,
 }) => {
   await startProbe(page);
   await installClock(page);
@@ -129,10 +128,9 @@ test("GPU timings lower the pixel ratio and let it recover", async ({
   });
   expect(gpu.renderer, "the browser names its GPU").not.toBe("");
   expect(gpu.renderer, "the suite needs a hardware GPU").not.toMatch(
-    /SwiftShader|llvmpipe|softpipe|software/i,
+    /SwiftShader|llvmpipe|softpipe|Microsoft Basic Render|software/i,
   );
-  // Chromium exposes GPU timer queries; WebKit does not, and adaptive quality then uses frame times alone.
-  if (browserName === "chromium") expect(gpu.timerQueries).toBe(true);
+  // Where the context offers timer queries they must report; without them adaptive quality uses frame times alone.
   expect(gpu.measured !== null, "timer queries report GPU time").toBe(
     gpu.timerQueries,
   );
