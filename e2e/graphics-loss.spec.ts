@@ -166,7 +166,10 @@ for (const action of ["fly-in", "departure", "rain run"] as const)
     const now = new Date();
     await page.clock.install({ time: now });
     await page.clock.pauseAt(new Date(now.getTime() + 1000));
-    const before = await stats(page);
+    // Fallback swaps the hook for a frozen snapshot, so keep hold of the live one.
+    const hook = await page.evaluateHandle(() => window.__AFTER_RAIN__!);
+    const live = () => hook.evaluate((flight) => flight.stats());
+    const before = await live();
     await trigger.evaluate((button: HTMLButtonElement) => {
       button.click();
       document
@@ -176,12 +179,13 @@ for (const action of ["fly-in", "departure", "rain run"] as const)
         .loseContext();
     });
     await expect(page.locator("#fallback-note")).toBeVisible();
-    const stopped = await stats(page);
+    const stopped = await live();
     expect(stopped.paused).toBe(false);
     // Past the travel veil's delay, the move it scheduled must not run.
     await page.clock.runFor(500);
     await expect(page.locator("#travel-veil")).not.toHaveClass(/cover/);
-    const after = await stats(page);
+    const after = await live();
+    await hook.dispose();
     expect(after.elapsed).toBe(stopped.elapsed);
     if (action === "rain run") expect(after.rainRun).toBeNull();
     else expect(after.arrival?.place).toBe(before.arrival?.place);
