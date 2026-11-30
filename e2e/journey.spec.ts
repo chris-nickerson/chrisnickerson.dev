@@ -126,20 +126,17 @@ test.describe("desktop", () => {
       page.getByRole("heading", { name: "A little about me." }),
     ).toBeVisible();
     await page.keyboard.press("Escape");
-    for (const id of ["memory", "workshop", "dock"]) {
-      await page
-        .getByRole("button", { name: "Meet Chris", exact: true })
-        .click();
-      await page.locator(`[data-visit="${id}"]`).click();
-      await page.waitForFunction(
-        (id) => {
-          const arrival = window.__AFTER_RAIN__!.stats().arrival;
-          return arrival?.place === id && arrival.stage === "water";
-        },
-        id,
-        { timeout: 45_000 },
-      );
-    }
+    // places.spec.ts covers every berth; one visit shows travel still works after flying and watering.
+    await page.getByRole("button", { name: "Meet Chris", exact: true }).click();
+    await page.locator('[data-visit="workshop"]').click();
+    await page.waitForFunction(
+      () => {
+        const arrival = window.__AFTER_RAIN__!.stats().arrival;
+        return arrival?.place === "workshop" && arrival.stage === "water";
+      },
+      null,
+      { timeout: 45_000 },
+    );
     await page
       .locator("#place-panel")
       .getByRole("button", { name: "Back to the sky", exact: true })

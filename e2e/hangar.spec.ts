@@ -27,7 +27,7 @@ for (const [width, height] of [
         const options = dialog.locator("[data-aircraft]");
         await expect(options).toHaveCount(3);
         if (id === "survey")
-          // The size scripts/render-hangar-previews.ts writes, 1.5× the card's layout width.
+          // Exactly what scripts/render-hangar-previews.ts writes, so a hand-edited preview is noticed.
           for (const option of await options.all())
             await expect(option.locator("img")).toHaveJSProperty(
               "naturalWidth",

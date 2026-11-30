@@ -129,7 +129,7 @@ test("GPU timings lower the pixel ratio and let it recover", async ({
   });
   expect(gpu.renderer, "the browser names its GPU").not.toBe("");
   expect(gpu.renderer, "the suite needs a hardware GPU").not.toMatch(
-    /SwiftShader|llvmpipe|software/i,
+    /SwiftShader|llvmpipe|softpipe|software/i,
   );
   // Chromium exposes GPU timer queries; WebKit does not, and adaptive quality then uses frame times alone.
   if (browserName === "chromium") expect(gpu.timerQueries).toBe(true);

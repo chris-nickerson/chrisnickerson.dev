@@ -2,8 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { RenderMetrics } from "../src/render-metrics";
 
-/** A WebGL context whose timer queries finish at once, each reporting `nanoseconds`. */
-function timedContext(nanoseconds: number, timers = true) {
+/** A WebGL context whose timer queries finish at once, reporting `nanoseconds` in turn. */
+function timedContext(nanoseconds: number[], timers = true) {
+  let next = 0;
   const ext = { TIME_ELAPSED_EXT: 1, GPU_DISJOINT_EXT: 2 };
   return {
     QUERY_RESULT_AVAILABLE: 3,
@@ -11,7 +12,7 @@ function timedContext(nanoseconds: number, timers = true) {
     getExtension: () => (timers ? ext : null),
     getParameter: () => false,
     getQueryParameter: (_query: object, name: number) =>
-      name === 3 ? true : nanoseconds,
+      name === 3 ? true : nanoseconds[next++ % nanoseconds.length],
     createQuery: () => ({}),
     beginQuery() {},
     endQuery() {},
@@ -19,17 +20,21 @@ function timedContext(nanoseconds: number, timers = true) {
   } as unknown as WebGL2RenderingContext;
 }
 
-test("GPU time is reported in milliseconds from nanosecond queries", () => {
-  const metrics = new RenderMetrics(timedContext(6_500_000));
-  for (let frame = 0; frame < 10; frame++) {
+test("GPU time is reported in milliseconds, with the slow tail at the 95th percentile", () => {
+  // Nineteen 5 ms frames and one 12 ms frame: the median is quick, the tail is not.
+  const metrics = new RenderMetrics(
+    timedContext([...Array(19).fill(5_000_000), 12_000_000]),
+  );
+  // Each begin() collects the query the previous frame ended.
+  for (let frame = 0; frame <= 20; frame++) {
     metrics.begin();
     metrics.end();
   }
-  assert.deepEqual(metrics.gpu(), { medianMs: 6.5, p95Ms: 6.5 });
+  assert.deepEqual(metrics.gpu(), { medianMs: 5, p95Ms: 12 });
 });
 
 test("without timer queries there is no GPU time", () => {
-  const metrics = new RenderMetrics(timedContext(6_500_000, false));
+  const metrics = new RenderMetrics(timedContext([6_500_000], false));
   metrics.begin();
   metrics.end();
   assert.equal(metrics.gpu(), null);

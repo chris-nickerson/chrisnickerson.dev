@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { isAircraftId } from "../src/fleet";
 import { places } from "../src/places";
 
 // The page, the TypeScript, and the browser tests refer to one another by
@@ -50,11 +51,6 @@ test("page buttons name a real dialog or place", () => {
 test("browser tests select elements and simulation members that exist", () => {
   const simulation = read("src/simulation.ts");
   const atlas = read("atlas/index.html");
-  const runtimeData = new Set(
-    sources("src", /\.ts$/).flatMap(({ text }) =>
-      all(text, /\.dataset\.(\w+)\s*=/g),
-    ),
-  );
   let checked = 0;
   for (const { name, text } of browserTests) {
     // A spec can move between the flight page and the atlas; Playwright reports a selector used on the wrong one.
@@ -68,8 +64,11 @@ test("browser tests select elements and simulation members that exist", () => {
     for (const [, attribute, value] of text.matchAll(
       /\[data-(\w+)="([a-z-]+)"\]/g,
     )) {
-      // Attributes the source sets at runtime, like the hangar's data-aircraft, are not in the HTML.
-      if (runtimeData.has(attribute)) continue;
+      // main.ts builds the hangar's buttons, one per aircraft in the fleet.
+      if (attribute === "aircraft") {
+        assert.ok(isAircraftId(value), `${name} selects aircraft ${value}`);
+        continue;
+      }
       assert.ok(
         html.includes(`data-${attribute}="${value}"`),
         `${name} selects [data-${attribute}="${value}"]`,
