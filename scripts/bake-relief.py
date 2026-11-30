@@ -1,3 +1,4 @@
+"""Bake the relief atlas plates and berth pin positions into src/atlas. Run from the repository root."""
 import json
 import math
 import subprocess
