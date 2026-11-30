@@ -39,10 +39,16 @@ export function renderParagraphs(host: HTMLElement, value: string) {
     host.append(p);
   }
 }
+function outboundLink(url: string) {
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
+}
 function renderBio(host: HTMLElement) {
   const { beforeLink, link, afterLink } = profile.bio;
-  const writer = document.createElement("a");
-  writer.href = link.url;
+  const writer = outboundLink(link.url);
   writer.textContent = link.label;
   host.replaceChildren(beforeLink, writer, afterLink);
 }
@@ -52,13 +58,10 @@ function renderLinks(host: HTMLElement) {
   )!;
   host.replaceChildren();
   for (const { label, url } of profile.links) {
-    const row = document.createElement("a");
+    const row = outboundLink(url);
     const title = document.createElement("span");
     title.textContent = label;
     row.append(title, icon.content.cloneNode(true));
-    row.href = url;
-    row.target = "_blank";
-    row.rel = "noopener noreferrer";
     host.append(row);
   }
 }

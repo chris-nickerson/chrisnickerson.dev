@@ -67,9 +67,12 @@ for (const [width, height] of [
           await expect(page.locator("#story-body .bio")).toHaveText(
             beforeLink + link.label + afterLink,
           );
-          await expect(
-            story.getByRole("link", { name: "Writer", exact: true }),
-          ).toHaveAttribute("href", "https://writer.com/");
+          const writer = story.getByRole("link", {
+            name: "Writer",
+            exact: true,
+          });
+          await expect(writer).toHaveAttribute("href", "https://writer.com/");
+          await expect(writer).toHaveAttribute("target", "_blank");
           await expect(page.locator("#story-body .personal-copy p")).toHaveText(
             profile.aboutMe.split(/\n\s*\n/),
           );

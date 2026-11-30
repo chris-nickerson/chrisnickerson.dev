@@ -104,3 +104,12 @@ test("every profile link is an HTTPS address", () => {
     assert.equal(new URL(url).protocol, "https:", label);
   }
 });
+
+test("external links in the page open in a new tab without an opener", () => {
+  for (const [tag, url] of page.matchAll(
+    /<a\s[^>]*?\bhref="(https?:\/\/[^"]+)"[^>]*>/g,
+  )) {
+    assert.match(tag, /\btarget="_blank"/, url);
+    assert.match(tag, /\brel="[^"]*\bnoopener\b/, url);
+  }
+});
