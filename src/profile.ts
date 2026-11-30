@@ -15,9 +15,9 @@ I began building AI-powered software early in 2023 through a side project called
 Today I work on the core agent team at Writer, where I focus on the harness that powers Writer Agent and other parts that make it useful to our customers. That includes many of our built-in tools, agent memory, and a number of the Writer-managed skills, like powerpoint presentation generation.
 
 On my own time, I’ve built a couple of ios apps. The most recent one is a deduction game called Alibi Shift. I love hiking here in California and traveling with Taylor. Our last two big trips were to Japan and Tanzania!`,
-  personalNotes: `I picked a floatplane for this site partly because I wanted to figure out how the floats should meet the water. If you watch one of the landings, you can see the nose come up just before they touch.
+  personalNotes: `I love hiking here in California. The last two big trips Taylor and I took were to Japan and Tanzania!
 
-I’m still picking out some photos from Japan, Tanzania, and Alaska to put here.`,
+I’m a huge airplane nerd. I built the floatplane on this site because I wanted to see if I could get it to land on water in a browser.`,
   links: [
     { label: "GitHub", url: "https://github.com/chris-nickerson" },
     {
