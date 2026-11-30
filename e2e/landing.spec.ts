@@ -1,0 +1,99 @@
+import { expect, test, type Page } from "@playwright/test";
+import { collectErrors, ready, stats } from "./support";
+
+/** Do two page regions overlap? */
+async function overlap(page: Page, a: string, b: string) {
+  const [p, q] = await Promise.all([
+    page.locator(a).boundingBox(),
+    page.locator(b).boundingBox(),
+  ]);
+  if (!p || !q) return false;
+  return !(
+    p.x + p.width <= q.x ||
+    q.x + q.width <= p.x ||
+    p.y + p.height <= q.y ||
+    q.y + q.height <= p.y
+  );
+}
+
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+]) {
+  test.describe(`${width}×${height}`, () => {
+    test.use({ viewport: { width, height } });
+
+    test("a keyboard pilot lands at the dock, looks around, and takes off", async ({
+      page,
+    }) => {
+      const errors = collectErrors(page);
+      await page.goto("./");
+      await ready(page);
+      await page
+        .getByRole("button", { name: "About Chris", exact: true })
+        .click();
+      await expect(
+        page.getByRole("heading", { name: "Hi, I’m Chris." }),
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
+
+      await page.evaluate(() => window.__AFTER_RAIN__!.practiceLanding("dock"));
+      await page.waitForFunction(
+        () => window.__AFTER_RAIN__!.stats().manualApproach === "dock",
+      );
+      expect(await page.evaluate(() => document.activeElement?.id)).toBe(
+        "scene",
+      );
+      // W lowers the nose to descend; S raises it for the flare.
+      await page.keyboard.down("w");
+      await page.waitForFunction(
+        () => window.__AFTER_RAIN__!.stats().position[1] < 20,
+      );
+      await page.keyboard.up("w");
+      await page.keyboard.down("s");
+      await page.waitForTimeout(600);
+      await page.keyboard.up("s");
+      await page.waitForFunction(
+        () => window.__AFTER_RAIN__!.stats().onWater,
+        null,
+        { timeout: 30_000 },
+      );
+      await expect(page.locator("#takeoff")).toBeVisible();
+
+      await page.mouse.move(width * 0.4, height * 0.53);
+      await page.mouse.down();
+      await page.mouse.move(width * 0.8, height * 0.58, { steps: 20 });
+      await page.mouse.up();
+      await page.waitForTimeout(1200);
+      const afloat = await stats(page);
+      expect(afloat.onWater).toBe(true);
+      expect(afloat.arrival).toBe(null);
+      expect(afloat.position[1]).toBeLessThan(8);
+      expect(Math.abs(afloat.look.yaw)).toBeGreaterThan(0.3);
+      expect(Math.abs(afloat.aircraftBounds.right)).toBeLessThan(0.95);
+      expect(Math.abs(afloat.aircraftBounds.left)).toBeLessThan(0.95);
+
+      await page.locator("#takeoff").click();
+      await page.waitForFunction(
+        () => !window.__AFTER_RAIN__!.stats().onWater,
+        null,
+        { timeout: 30_000 },
+      );
+      await expect
+        .poll(async () => (await stats(page)).position[1])
+        .toBeGreaterThan(15);
+      expect((await stats(page)).manualApproach).toBe(null);
+      expect(
+        await overlap(page, "#pilot-power", ".instruments"),
+        "the power slider clears the instruments",
+      ).toBe(false);
+      // Holding Spray is a long press, so Safari must not select its label and open a text menu.
+      expect(
+        await page
+          .locator("#touch-water")
+          .evaluate((el) => getComputedStyle(el).webkitUserSelect),
+      ).toBe("none");
+      expect(errors).toEqual([]);
+    });
+  });
+}

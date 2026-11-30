@@ -136,7 +136,7 @@ void main(){
   /** For browser checks: whether the bow shows, screen points on either flank of the primary bow at
    * its red and violet edges, in the paler sky just inside it and in Alexander's dark band, and the
    * red and violet edges of both flanks reflected in the water. */
-  stats(project: (point: T.Vector3) => unknown, camera: T.Vector3) {
+  stats<P>(project: (point: T.Vector3) => P, camera: T.Vector3) {
     const probe = (degrees: number, clock: number) =>
       project(this.direction(degrees, clock).multiplyScalar(1000).add(camera));
     // Where calm water mirrors a point on the bow: the mirrored ray from the camera meets the surface.

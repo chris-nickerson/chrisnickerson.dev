@@ -4,20 +4,17 @@ import { clamp } from "./terrain";
 import type { Flight } from "./flight";
 import { places, type PlaceId } from "./places";
 
-export type ArrivalEntry = "fly-in" | "quick";
-
 /** Guided six-degree glideslope, flare, and a spring/damper float-water contact model. */
 export class Arrival {
   readonly place: PlaceId;
   readonly target: T.Vector3;
   stage: "approach" | "water" | "moored" = "approach";
   elapsed = 0;
-  constructor(id: PlaceId, flight: Flight, entry: ArrivalEntry) {
-    const quick = entry === "quick";
+  constructor(id: PlaceId, flight: Flight) {
     this.place = id;
     this.target = places[id].berth.clone();
-    flight.onWater = quick;
-    flight.throttle = quick ? 0 : 0.35;
+    flight.onWater = false;
+    flight.throttle = 0.35;
     flight.takingOff = false;
     flight.assisted = true;
     flight.heading = 0;
@@ -27,10 +24,9 @@ export class Arrival {
     flight.position
       .copy(this.target)
       // Begin on short final: keep the flare, skip the long transit.
-      .add(new T.Vector3(0, quick ? 4 : 15, quick ? 25 : 190));
-    flight.velocity.set(0, quick ? 0 : -3, quick ? -5 : -30);
+      .add(new T.Vector3(0, 15, 190));
+    flight.velocity.set(0, -3, -30);
     flight.speed = flight.velocity.length();
-    if (quick) this.stage = "water";
   }
   step(dt: number, f: Flight) {
     this.elapsed += dt;

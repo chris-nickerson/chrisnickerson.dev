@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { places } from "../src/places";
 
-// The page, the TypeScript, and the browser scripts refer to one another by
+// The page, the TypeScript, and the browser tests refer to one another by
 // string. These checks name the broken reference without launching a browser.
 const read = (path: string) => readFileSync(path, "utf8");
 const sources = (dir: string, extension: RegExp) =>
@@ -16,7 +16,7 @@ const all = (text: string, pattern: RegExp) =>
 const page = read("index.html");
 const ids = new Set(all(page, /\sid="([^"]+)"/g));
 const dialogs = new Set(all(page, /<dialog\b[^>]*?\sid="([^"]+)"/g));
-const scripts = sources("scripts", /\.(mjs|ts)$/);
+const browserTests = sources("e2e", /\.ts$/);
 
 test("every element the source looks up by a literal id is on the page", () => {
   assert.ok(ids.has("experience") && dialogs.has("places"));
@@ -47,10 +47,10 @@ test("page buttons name a real dialog or place", () => {
       );
 });
 
-test("browser scripts select elements and simulation members that exist", () => {
+test("browser tests select elements and simulation members that exist", () => {
   const simulation = read("src/simulation.ts");
   let checked = 0;
-  for (const { name, text } of scripts) {
+  for (const { name, text } of browserTests) {
     for (const id of all(text, /["'`\s,(]#([a-z][\w-]*)/g)) {
       if (/^[0-9a-f]{3,8}$/.test(id)) continue;
       assert.ok(ids.has(id), `${name} selects #${id}`);
@@ -89,6 +89,7 @@ test("flight chart markers follow the inlet destinations at eight metres per pix
 });
 
 test("atlas pins project the three flight berths onto the baked relief plate", () => {
+  // The projection and plate size repeat those in scripts/bake-relief.py, which wrote the pins.
   const pins = JSON.parse(read("src/atlas/positions.json"));
   assert.deepEqual(Object.keys(pins).sort(), Object.keys(places).sort());
   const azimuth = (29 * Math.PI) / 180;

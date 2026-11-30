@@ -1,0 +1,168 @@
+import { expect, test } from "@playwright/test";
+import { profile } from "../src/profile";
+import {
+  collectErrors,
+  expectAircraftInFrame,
+  expectNoHorizontalScroll,
+  ready,
+  stats,
+} from "./support";
+
+const stories = [
+  ["memory", "A little about me."],
+  ["workshop", "Things I’ve built."],
+  ["dock", "Away from the keyboard."],
+] as const;
+
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+  [320, 568],
+  [844, 390],
+]) {
+  const phone = width < 600;
+  // One viewport also checks that reduced motion keeps the flight paused behind every sheet.
+  const still = width === 320;
+  test.describe(`stories at ${width}×${height}`, () => {
+    test.use({
+      viewport: { width, height },
+      hasTouch: phone,
+      isMobile: phone,
+      reducedMotion: still ? "reduce" : "no-preference",
+    });
+
+    test("each story reads from the top, pauses the flight and returns focus", async ({
+      page,
+    }) => {
+      const errors = collectErrors(page);
+      await page.goto("./");
+      await ready(page);
+      await expect(page.locator("#title")).toHaveText("Chris.");
+      await expect(page).toHaveTitle("Chris Nickerson");
+      await expectNoHorizontalScroll(page);
+      const introduction = page.getByRole("button", {
+        name: "Get to know me",
+        exact: true,
+      });
+      await introduction.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#places")).toBeVisible();
+      for (const stop of await page.locator("#places article").all())
+        await expect(stop.getByRole("button")).toHaveText([
+          "Fly in",
+          "Read now",
+        ]);
+
+      for (const [id, heading] of stories) {
+        if (id !== "memory")
+          await page
+            .getByRole("button", { name: "Meet Chris", exact: true })
+            .click();
+        await page.locator(`[data-story="${id}"]`).first().click();
+        const story = page.locator("#story");
+        await expect(page.locator("#story-heading")).toHaveText(heading);
+        await expect(story).toHaveJSProperty("scrollTop", 0);
+        if (id === "memory")
+          await expect(page.locator("#story-body .bio")).toHaveText(
+            profile.oneLineBio,
+          );
+        if (id === "workshop") {
+          await expect(
+            page.getByRole("heading", { name: "GhostHost", exact: true }),
+          ).toBeVisible();
+          await expect(page.locator("#story-body img")).toHaveJSProperty(
+            "naturalWidth",
+            1300,
+          );
+        }
+        if (id === "dock") {
+          await expect(page.locator("#story-body > p")).toHaveText(
+            profile.personalNotes.split(/\n\s*\n/),
+          );
+          await expect(page.locator("#story-body a")).toHaveCount(
+            profile.links.length,
+          );
+        }
+        await story.evaluate((sheet) => (sheet.scrollTop = sheet.scrollHeight));
+        await expect(story.locator(".close")).toBeInViewport({ ratio: 1 });
+        await expect(page.locator("#pause")).toHaveAttribute(
+          "aria-pressed",
+          "true",
+        );
+        await page.keyboard.press("Escape");
+        if (id === "memory") await expect(introduction).toBeFocused();
+        await expect(page.locator("#pause")).toHaveAttribute(
+          "aria-pressed",
+          String(still),
+        );
+      }
+
+      await page
+        .getByRole("button", { name: "How this world works", exact: true })
+        .click();
+      await page.getByRole("button", { name: /Try a rain run/ }).click();
+      await expect(page.locator("#rain-brief")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "Go flying", exact: true }).click();
+      expect((await stats(page)).assisted).toBe(false);
+      expect(errors).toEqual([]);
+    });
+  });
+}
+
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+]) {
+  const phone = width < 600;
+  test.describe(`arrivals at ${width}×${height}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: phone, isMobile: phone });
+
+    test("each fly-in lands within seconds and opens its story", async ({
+      page,
+    }) => {
+      const errors = collectErrors(page);
+      await page.goto("./");
+      await ready(page);
+      for (const [id] of stories) {
+        await page
+          .getByRole("button", { name: "Meet Chris", exact: true })
+          .click();
+        const start = Date.now();
+        await page.locator(`[data-visit="${id}"]`).click();
+        await page.waitForFunction(
+          (id) => window.__AFTER_RAIN__!.stats().arrival?.place === id,
+          id,
+        );
+        await page.waitForTimeout(650);
+        expectAircraftInFrame(await stats(page));
+        await expect(page.locator("#place-panel")).toBeVisible({
+          timeout: 8000,
+        });
+        // The guided approach is about six seconds; allow for the travel veil and a busy machine.
+        expect(Date.now() - start).toBeLessThan(7500);
+        await expect(
+          page.getByRole("button", { name: "Back to the sky", exact: true }),
+        ).toHaveCount(1);
+        await expect(page.locator("#autopilot")).toBeHidden();
+        const landed = await stats(page);
+        expect(landed.onWater).toBe(true);
+        expect(landed.position[1]).toBeLessThan(8);
+
+        await page.locator("#place-read").click();
+        await expect(page.locator("#story")).toBeVisible();
+        if (phone && id === "workshop") {
+          // Turning on reduced motion while a story is open keeps the flight paused when it closes.
+          await page.emulateMedia({ reducedMotion: "reduce" });
+          await page.keyboard.press("Escape");
+          await expect(page.locator("#place-read")).toBeFocused();
+          await expect(page.locator("#pause")).toHaveAttribute(
+            "aria-pressed",
+            "true",
+          );
+        } else await page.keyboard.press("Escape");
+      }
+      expect(errors).toEqual([]);
+    });
+  });
+}
