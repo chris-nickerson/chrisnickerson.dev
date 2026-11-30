@@ -100,12 +100,52 @@ for (const [width, height] of [
             "Japan",
             "Alaska",
           ]);
-          const images = photos.getByRole("img");
+          const images = photos.locator("img");
           await expect(images).toHaveCount(2);
           for (const photo of await images.all()) {
             await photo.scrollIntoViewIfNeeded();
             await photo.evaluate((img: HTMLImageElement) => img.decode());
           }
+          const japan = photos.getByRole("button", {
+            name: "Enlarge Japan photo",
+          });
+          const thumbnail = (await japan.boundingBox())!;
+          await japan.press("Enter");
+          const viewer = page.getByRole("dialog", {
+            name: "Japan",
+            exact: true,
+          });
+          const enlargedPhoto = viewer.getByRole("img");
+          await expect(enlargedPhoto).toHaveAttribute(
+            "src",
+            /trip-japan\.webp$/,
+          );
+          await enlargedPhoto.evaluate((img: HTMLImageElement) => img.decode());
+          expect((await enlargedPhoto.boundingBox())!.width).toBeGreaterThan(
+            thumbnail.width,
+          );
+          await expect(
+            viewer.getByRole("button", { name: "Close photo" }),
+          ).toBeFocused();
+          await page.keyboard.press("Escape");
+          await expect(viewer).toBeHidden();
+          await expect(japan).toBeFocused();
+          const alaska = photos.getByRole("button", {
+            name: "Enlarge Alaska photo",
+          });
+          await alaska.click();
+          const alaskaViewer = page.getByRole("dialog", {
+            name: "Alaska",
+            exact: true,
+          });
+          await expect(alaskaViewer.getByRole("img")).toHaveAttribute(
+            "src",
+            /trip-alaska\.webp$/,
+          );
+          await page.mouse.click(1, 1);
+          await expect(alaskaViewer).toBeHidden();
+          await expect(alaska).toBeFocused();
+          await expect(story).toBeVisible();
           expect(
             await page
               .locator("#story-body a")

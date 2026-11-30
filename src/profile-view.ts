@@ -62,10 +62,45 @@ function renderLinks(host: HTMLElement) {
     host.append(row);
   }
 }
+function bindTripPhotoViewer() {
+  const viewer =
+    document.querySelector<HTMLDialogElement>("#trip-photo-viewer")!;
+  const image = viewer.querySelector("img")!;
+  const caption = viewer.querySelector("figcaption")!;
+  let opener: HTMLButtonElement | null = null;
+
+  document.getElementById("story-body")!.addEventListener("click", (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>(
+      'button[aria-controls="trip-photo-viewer"]',
+    );
+    if (!button || viewer.open) return;
+
+    const thumbnail = button.querySelector("img")!;
+    image.src = thumbnail.currentSrc || thumbnail.src;
+    image.alt = thumbnail.alt;
+    caption.textContent = button
+      .closest("figure")!
+      .querySelector("figcaption")!.textContent;
+    opener = button;
+    viewer.showModal();
+  });
+  viewer
+    .querySelector(".close")!
+    .addEventListener("click", () => viewer.close());
+  viewer.addEventListener("click", (event) => {
+    if (event.target === viewer) viewer.close();
+  });
+  viewer.addEventListener("close", () => {
+    if (viewer.open) return;
+    opener?.focus({ preventScroll: true });
+    opener = null;
+  });
+}
 export function populateProfile() {
   renderBio(document.getElementById("bio")!);
   renderParagraphs(document.getElementById("about-personal")!, profile.aboutMe);
   renderLinks(document.getElementById("contact-links")!);
+  bindTripPhotoViewer();
 }
 
 export function renderStory(id: PlaceId) {

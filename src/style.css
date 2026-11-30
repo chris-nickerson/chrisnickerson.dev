@@ -2215,6 +2215,26 @@ html:not(.profile-ready) .introduction {
   background: #f9f7eb;
   box-shadow: 0 2px 3px #253d3210;
 }
+.trip-prints button {
+  position: relative;
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+.trip-prints button svg {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border-radius: 50%;
+  background: #142625dc;
+  color: #f5f4e9;
+}
+.trip-prints button:is(:hover, :focus-visible) svg {
+  color: var(--flight-accent);
+}
 .trip-prints img {
   display: block;
   width: 100%;
@@ -2229,6 +2249,49 @@ html:not(.profile-ready) .introduction {
   margin: 10px 0 0;
   color: var(--field-muted);
   font-size: 13px;
+}
+.trip-photo-viewer {
+  max-width: calc(100% - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid var(--field-line);
+  border-radius: 8px;
+  background: var(--field-paper);
+  color: var(--field-ink);
+  box-shadow: 0 16px 60px #071b1b80;
+}
+.trip-photo-viewer::backdrop {
+  background: #0b1d20cc;
+  backdrop-filter: blur(4px);
+}
+.trip-photo-viewer figure {
+  margin: 0;
+  padding: 8px;
+}
+.trip-photo-viewer img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 1100px);
+  max-height: calc(100dvh - 72px);
+  border-radius: 4px;
+}
+.trip-photo-viewer figcaption {
+  padding: 7px 3px 2px;
+  font-size: 13px;
+}
+.trip-photo-viewer .close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  justify-content: center;
+  padding: 0;
+  background: var(--field-paper);
+}
+.trip-photo-viewer .close:focus-visible {
+  outline-color: var(--field-accent);
+  outline-offset: 2px;
 }
 @media (max-width: 480px) {
   .trip-prints {

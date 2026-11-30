@@ -543,31 +543,66 @@
         <h3>Trip photos</h3>
         <div class="trip-prints">
           <figure>
-            <img
-              src="./images/trip-japan.webp"
-              width="900"
-              height="1200"
-              alt="A person holding a camera under bright orange leaves in Japan."
-              loading="lazy"
-              decoding="async"
-            />
+            <button
+              type="button"
+              aria-label="Enlarge Japan photo"
+              aria-haspopup="dialog"
+              aria-controls="trip-photo-viewer"
+            >
+              <img
+                src="./images/trip-japan.webp"
+                width="900"
+                height="1200"
+                alt="A person holding a camera under bright orange leaves in Japan."
+                loading="lazy"
+                decoding="async"
+              />
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <use href="./icons.svg#expand"></use>
+              </svg>
+            </button>
             <figcaption>Japan</figcaption>
           </figure>
           <figure>
-            <img
-              src="./images/trip-alaska.webp"
-              width="1200"
-              height="901"
-              alt="Two people standing in front of a glacier in Alaska."
-              loading="lazy"
-              decoding="async"
-            />
+            <button
+              type="button"
+              aria-label="Enlarge Alaska photo"
+              aria-haspopup="dialog"
+              aria-controls="trip-photo-viewer"
+            >
+              <img
+                src="./images/trip-alaska.webp"
+                width="1200"
+                height="901"
+                alt="Two people standing in front of a glacier in Alaska."
+                loading="lazy"
+                decoding="async"
+              />
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <use href="./icons.svg#expand"></use>
+              </svg>
+            </button>
             <figcaption>Alaska</figcaption>
           </figure>
         </div>
         <p class="trip-note">Tanzania photo coming soon.</p>
       </section>
     </template>
+    <dialog
+      id="trip-photo-viewer"
+      class="trip-photo-viewer"
+      aria-labelledby="trip-photo-caption"
+    >
+      <figure>
+        <img alt="" />
+        <figcaption id="trip-photo-caption"></figcaption>
+      </figure>
+      <button type="button" class="close" aria-label="Close photo" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <use href="./icons.svg#close"></use>
+        </svg>
+      </button>
+    </dialog>
     <template id="workshop-stories">
       <div class="project-stories">
         <section>
