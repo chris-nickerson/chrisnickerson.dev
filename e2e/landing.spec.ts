@@ -16,15 +16,15 @@ async function overlap(page: Page, a: string, b: string) {
   );
 }
 
-for (const [width, height] of [
-  [1440, 900],
-  [390, 844],
-  [320, 568],
-]) {
+for (const [width, height, place] of [
+  [1440, 900, "memory"],
+  [390, 844, "dock"],
+  [320, 568, "dock"],
+] as const) {
   test.describe(`${width}×${height}`, () => {
     test.use({ viewport: { width, height } });
 
-    test("a keyboard pilot lands at the dock, looks around, and takes off", async ({
+    test(`a keyboard pilot lands at the ${place} berth, looks around, and takes off`, async ({
       page,
     }) => {
       const errors = collectErrors(page);
@@ -38,9 +38,13 @@ for (const [width, height] of [
       ).toBeVisible();
       await page.keyboard.press("Escape");
 
-      await page.evaluate(() => window.__AFTER_RAIN__!.practiceLanding("dock"));
+      await page.evaluate(
+        (place) => window.__AFTER_RAIN__!.practiceLanding(place),
+        place,
+      );
       await page.waitForFunction(
-        () => window.__AFTER_RAIN__!.stats().manualApproach === "dock",
+        (place) => window.__AFTER_RAIN__!.stats().manualApproach === place,
+        place,
       );
       expect(await page.evaluate(() => document.activeElement?.id)).toBe(
         "scene",

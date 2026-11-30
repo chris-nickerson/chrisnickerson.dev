@@ -94,9 +94,9 @@ for (const [width, height] of [
             await page
               .locator("#story-body a")
               .evaluateAll((anchors) =>
-                anchors.map((a) => a.getAttribute("href")),
+                anchors.map((a) => (a as HTMLAnchorElement).href),
               ),
-          ).toEqual(profile.links.map(({ url }) => url));
+          ).toEqual(profile.links.map(({ url }) => new URL(url).href));
         }
         await story.evaluate((sheet) => (sheet.scrollTop = sheet.scrollHeight));
         await expect(story.locator(".close")).toBeInViewport({ ratio: 1 });
