@@ -208,7 +208,7 @@ const normal = `
   normal = slopeNormal(normal, -vViewPosition, microSlope);
 `;
 
-export type AlpineUniforms = Record<
+type AlpineUniforms = Record<
   | "uLandscape"
   | "uShelter"
   | "uGranite"

@@ -521,7 +521,6 @@ export async function createWorld(
     }
   }
   return {
-    terrain,
     wind,
     water,
     sky,
