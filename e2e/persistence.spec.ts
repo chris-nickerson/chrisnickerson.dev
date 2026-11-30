@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { SAVE_KEY } from "../src/hydrology";
 import { ready, stats } from "./support";
+
+/** The key visitors' saves already live under. Changing it needs a migration, not a new test fixture. */
+const SAVE_KEY = "after-rain.watershed.v1";
 
 test("progress written in another tab survives a focus handoff", async ({
   context,
