@@ -1,3 +1,5 @@
+@import "./field-colors.css";
+
 :root {
   font-family: Arial, Helvetica, sans-serif;
   color: #f5f4e9;
@@ -8,6 +10,7 @@
   font-size: 16px;
   --ink: #223a37;
   --line: rgba(249, 248, 232, 0.25);
+  --flight-accent: #f3b788;
 }
 * {
   box-sizing: border-box;
@@ -43,13 +46,16 @@ body:has(.fallback-mode) button:disabled {
 button:focus-visible,
 a:focus-visible,
 select:focus-visible {
-  outline: 2px solid #f3b788;
+  outline: 2px solid var(--flight-accent);
   outline-offset: 7px;
 }
 button:hover {
   color: #fff;
 }
-button svg {
+button svg,
+.source-link svg,
+.atlas-link svg,
+.contact-links svg {
   width: 22px;
   height: 22px;
   fill: none;
@@ -228,7 +234,7 @@ button svg {
   padding: 12px 0;
   border-bottom: 1px solid transparent;
 }
-.site-header nav button:hover {
+.site-header nav button:enabled:is(:hover, :focus-visible) {
   border-color: currentColor;
 }
 .world-caption {
@@ -240,23 +246,35 @@ button svg {
   align-items: center;
   gap: 9px;
   letter-spacing: 0.02em;
-  opacity: 0.85;
-  background: rgba(20, 43, 43, 0.28);
+  background: #182e2dbd;
   backdrop-filter: blur(7px);
   padding: 7px 10px;
   margin-left: -10px;
-  border-radius: 2px;
+  border-radius: 999px;
   text-shadow: 0 1px 10px rgba(12, 31, 33, 0.45);
 }
 .atlas-link {
   color: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
   text-underline-offset: 3px;
   padding-inline-start: 8px;
-  border-inline-start: 1px solid currentColor;
+  border-inline-start: 1px solid var(--line);
+}
+.atlas-link:is(:hover, :focus-visible) {
+  color: var(--flight-accent);
+}
+.atlas-link svg,
+.contact-links svg {
+  width: 14px;
+  height: 14px;
 }
 .live-mark {
   height: 5px;
   width: 5px;
+  flex: none;
   border-radius: 50%;
   background: #d6dfb4;
 }
@@ -268,27 +286,56 @@ button svg {
     opacity 0.35s,
     transform 0.35s;
   pointer-events: none;
+  isolation: isolate;
+}
+.introduction::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -40px -105px -30px -48px;
+  background: linear-gradient(90deg, #0a2025a6, #0a202568 62%, transparent);
+  mask-image: linear-gradient(transparent, #000 18%, #000 80%, transparent);
 }
 .source-link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 34px;
-  margin-top: 16px;
-  padding: 0 12px;
+  gap: 9px;
+  min-height: 40px;
+  margin-top: 14px;
+  padding: 0 11px 0 6px;
   border: 1px solid var(--line);
-  border-radius: 6px;
-  background: #142625cc;
-  color: #f2f2e3;
+  border-radius: 22px;
+  background: #182e2df2;
+  color: #f5f4e9;
   font-size: 12px;
+  font-weight: 500;
   text-decoration: none;
   pointer-events: auto;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out;
 }
-.source-link:hover {
-  border-color: currentColor;
+.source-link:is(:hover, :focus-visible) {
+  background-color: #29423d;
+  border-color: var(--flight-accent);
 }
-.source-link span {
-  font-family: monospace;
+.source-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #f5f4e914;
+  color: #ffd1ad;
+}
+.source-link svg {
+  width: 15px;
+  height: 15px;
+}
+.source-link > svg {
+  width: 13px;
+  height: 13px;
+  color: #d7dfc9;
 }
 @media (max-height: 500px) and (min-width: 561px) {
   .introduction .hero-actions {
@@ -319,7 +366,7 @@ button svg {
   font-size: 17px;
   font-weight: 400;
   margin: 0 0 31px;
-  color: rgba(249, 248, 235, 0.8);
+  color: #f2f0e4;
   max-width: 340px;
   line-height: 1.5;
 }
@@ -328,6 +375,11 @@ button svg {
   align-items: center;
   gap: 20px;
 }
+.hero-actions button svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
 .primary {
   display: flex;
   align-items: center;
@@ -335,7 +387,7 @@ button svg {
   gap: 12px;
   background: #efeee1;
   color: var(--ink);
-  border-radius: 3px;
+  border-radius: 6px;
   padding: 16px 22px;
   font-size: 14px;
   min-height: 50px;
@@ -431,7 +483,7 @@ button svg {
   font-size: 13px;
   min-height: 30px;
 }
-.bottom-bar button[aria-pressed="true"] {
+.bottom-bar button:is([aria-pressed="true"], :enabled:hover) {
   color: #f7c69d;
 }
 .bottom-bar .divider {
@@ -463,7 +515,6 @@ button svg {
   display: inline;
 }
 #help {
-  min-height: 26px;
   display: grid;
   place-items: center;
   font-size: 13px;
@@ -627,8 +678,8 @@ kbd {
   margin: 0;
   border: none;
   padding: 0;
-  color: #243d35;
-  background: #e8e9dd;
+  color: var(--field-ink);
+  background: var(--field-paper);
   box-shadow: -20px 0 100px rgba(4, 24, 24, 0.15);
 }
 .sheet::backdrop {
@@ -651,33 +702,37 @@ kbd {
   background: inherit;
 }
 .sheet :focus-visible {
-  outline-color: #486b59;
-  outline-offset: 2px;
+  outline: 2px solid var(--field-accent);
+  outline-offset: 3px;
 }
 .close {
   min-height: 44px;
-  padding-inline: 10px;
+  padding-inline: 14px;
   display: flex;
   align-items: center;
-  gap: 15px;
-  font-size: 12px;
+  gap: 8px;
+  border: 1px solid var(--field-line);
+  border-radius: 999px;
+  font-size: 13px;
 }
 .close svg {
-  width: 19px;
-  height: 19px;
+  width: 16px;
+  height: 16px;
 }
-.close:hover {
-  color: #ac4b2b;
+.close:is(:hover, :focus-visible) {
+  color: var(--field-accent);
+  border-color: currentColor;
 }
 .sheet-kicker {
   font-size: 12px;
-  color: #607269;
-  margin: 10px 0 23px;
+  color: var(--field-accent);
+  margin: 10px 0 13px;
 }
 .sheet h2 {
+  font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
   font-size: 53px;
-  letter-spacing: -2.5px;
+  letter-spacing: -0.055em;
   line-height: 1.05;
   margin: 0 0 28px;
 }
@@ -689,45 +744,60 @@ kbd {
 .sheet-footer {
   margin-top: 29px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 21px;
 }
 .dark-button {
   background: #29473c;
   color: #f2f0df;
-  border-radius: 3px;
+  border-radius: 6px;
   padding: 14px 21px;
   font-size: 14px;
 }
-.contact-sheet .sheet-inner {
-  padding-top: 68px;
+.dark-button:enabled:is(:hover, :focus-visible),
+.place-actions [data-visit]:enabled:is(:hover, :focus-visible) {
+  background: #193b30;
+  color: #fff;
 }
-.contact-sheet h2 {
-  font-size: 56px;
+.sheet .text-button {
+  color: var(--field-ink);
+  border-color: var(--field-line);
+  min-height: 44px;
 }
-.contact-links {
-  margin-top: 55px;
+.sheet .text-button:is(:hover, :focus-visible) {
+  color: var(--field-accent);
+  border-color: currentColor;
+}
+.contact-links a:first-child {
+  border-top: 1px solid var(--field-line);
 }
 .contact-links a {
-  padding: 19px 0;
-  border-bottom: 1px solid #bfc9ba;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--field-line);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #29473c;
+  color: var(--field-ink);
   font-size: 19px;
   text-decoration: none;
 }
-.contact-links a:hover {
-  color: #a84c30;
+.contact-links a:is(:hover, :focus-visible) {
+  color: var(--field-accent);
 }
-.contact-links small {
-  font-size: 12px;
-  color: #6c7d6e;
+.contact-links svg {
+  box-sizing: content-box;
+  padding: 7px;
+  border: 1px solid var(--field-line);
+  border-radius: 50%;
+  color: var(--field-accent);
+}
+.contact-links a:is(:hover, :focus-visible) svg {
+  border-color: currentColor;
 }
 .contact-note {
   font-size: 13px;
-  color: #6c7d6e;
+  color: var(--field-muted);
   line-height: 1.6;
 }
 .notes-sheet dl {
@@ -988,9 +1058,6 @@ html:not(.profile-ready) .introduction {
   .quiet-controls {
     gap: 7px;
   }
-  .quiet-controls #help {
-    min-height: 23px;
-  }
   #water span {
     font-size: 0;
   }
@@ -1102,12 +1169,6 @@ html:not(.profile-ready) .introduction {
   }
   .sheet-tools {
     padding-inline: 15px;
-  }
-  .contact-sheet .sheet-inner {
-    padding-top: 54px;
-  }
-  .contact-sheet h2 {
-    font-size: 44px;
   }
   #fallback-note {
     bottom: 91px;
@@ -1313,15 +1374,12 @@ html:not(.profile-ready) .introduction {
   width: 15px;
   height: 15px;
 }
-.place-actions [data-visit]:hover:enabled {
-  background: #193b30;
-  color: #fff;
-}
 .place-actions [data-visit]:disabled {
   opacity: 0.55;
 }
-.place-actions button:hover {
-  color: #a24f35;
+.place-actions [data-story]:is(:hover, :focus-visible) {
+  color: var(--field-accent);
+  border-color: currentColor;
 }
 #story-visit {
   margin-top: 25px;
@@ -2057,9 +2115,15 @@ html:not(.profile-ready) .introduction {
   color: inherit;
 }
 .flight-invitation {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 14px;
   padding: 12px 0;
   border-bottom: 1px solid #dce3ca85;
+}
+.flight-invitation:not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--flight-accent);
 }
 .personal-copy p,
 .project-stories p,

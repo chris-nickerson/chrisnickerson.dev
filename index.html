@@ -112,7 +112,11 @@
       <div class="world-caption">
         <span class="live-mark" aria-hidden="true"></span
         ><span id="world-status">Loading the inlet…</span
-        ><a class="atlas-link" href="./atlas/">Relief atlas</a
+        ><a class="atlas-link" href="./atlas/">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <use href="./icons.svg#map"></use>
+          </svg>
+          Relief atlas</a
         ><button id="autopilot" hidden>Let it fly</button>
       </div>
       <section class="introduction" aria-labelledby="title">
@@ -123,13 +127,21 @@
           people get work done. I also like airplanes. Want to fly one?
         </p>
         <div class="hero-actions">
-          <button class="primary" data-open="places">Get to know me</button>
+          <button class="primary" data-open="places">
+            Get to know me
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <use href="./icons.svg#arrow-right"></use>
+            </svg>
+          </button>
           <button
             id="fly"
             class="flight-invitation"
             data-flight-control
             disabled
           >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <use href="./icons.svg#flight"></use>
+            </svg>
             <span>Go flying</span>
           </button>
         </div>
@@ -137,7 +149,15 @@
           class="source-link"
           href="https://github.com/chris-nickerson/homepage"
         >
-          <span aria-hidden="true">&lt;/&gt;</span> View source
+          <span class="source-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <use href="./icons.svg#code"></use>
+            </svg>
+          </span>
+          View source
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <use href="./icons.svg#arrow-up-right"></use>
+          </svg>
         </a>
       </section>
       <section
@@ -707,11 +727,7 @@
         </div>
       </div>
     </dialog>
-    <dialog
-      id="contact"
-      class="sheet contact-sheet"
-      aria-labelledby="contact-heading"
-    >
+    <dialog id="contact" class="sheet" aria-labelledby="contact-heading">
       <div class="sheet-tools">
         <button class="close" aria-label="Close contact">
           Close
@@ -814,6 +830,11 @@
       or find me on <a href="https://github.com/chris-nickerson">GitHub</a>.
       Explore the <a href="./atlas/">relief atlas</a>.
     </div>
+    <template id="outbound-link-icon">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <use href="./icons.svg#arrow-up-right"></use>
+      </svg>
+    </template>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

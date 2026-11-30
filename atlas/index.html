@@ -19,9 +19,12 @@
         Rain
         <span>Field atlas</span>
       </div>
-      <a class="back" href="../"
-        ><span aria-hidden="true">←</span> Back to flight</a
-      >
+      <a class="back" href="../">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <use href="../icons.svg#arrow-right"></use>
+        </svg>
+        Back to flight
+      </a>
     </header>
     <main>
       <section class="title">
@@ -58,7 +61,7 @@
           </div>
         </div>
         <figcaption>
-          <div>
+          <div aria-live="polite" aria-atomic="true">
             <span class="caption-title" id="caption">The whole inlet</span
             ><span class="caption-detail" id="detail"
               >Oblique view from the southeast.</span
@@ -106,12 +109,7 @@
           >
             <span aria-hidden="true">C</span>Quiet dock
           </button>
-          <button
-            type="button"
-            class="overview"
-            data-view="overview"
-            aria-pressed="true"
-          >
+          <button type="button" data-view="overview" aria-pressed="true">
             Whole inlet
           </button>
         </div>
