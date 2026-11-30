@@ -45,14 +45,14 @@ try {
     );
     expect(await p.evaluate(() => document.activeElement.id)).toBe("scene");
     await p.screenshot({ path: `${captureDir}/manual-approach-${width}.png` });
-    await p.keyboard.down("s");
+    await p.keyboard.down("w");
     await p.waitForFunction(
       () => window.__AFTER_RAIN__.stats().position[1] < 20,
     );
-    await p.keyboard.up("s");
-    await p.keyboard.down("w");
-    await p.waitForTimeout(600);
     await p.keyboard.up("w");
+    await p.keyboard.down("s");
+    await p.waitForTimeout(600);
+    await p.keyboard.up("s");
     await p.waitForFunction(() => window.__AFTER_RAIN__.stats().onWater, null, {
       timeout: 30000,
     });

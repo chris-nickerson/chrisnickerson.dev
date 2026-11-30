@@ -185,10 +185,10 @@ await run(
     );
     expect((await stats(page)).throttle).toBe(released.throttle);
     await page.keyboard.down("d");
-    await page.keyboard.down("w");
+    await page.keyboard.down("s");
     await page.waitForTimeout(1800);
     await page.keyboard.up("d");
-    await page.keyboard.up("w");
+    await page.keyboard.up("s");
     const after = await stats(page);
     expect(after.assisted).toBe(false);
     expect(after.position[0]).not.toBe(before.position[0]);
@@ -344,7 +344,7 @@ await run(
     });
     await client.send("Input.dispatchTouchEvent", {
       type: "touchMove",
-      touchPoints: [{ x: x + 30, y: y - 22 }],
+      touchPoints: [{ x: x + 30, y: y + 22 }],
     });
     const knob = page.locator("#joystick i");
     const held = await knob.evaluate((el) => el.style.transform);

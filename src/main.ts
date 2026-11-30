@@ -372,8 +372,8 @@ function setPilot(pilot: boolean) {
     $("scene").focus({ preventScroll: true });
     toast(
       matchMedia("(pointer:coarse)").matches
-        ? "Use the stick to bank, climb, or descend."
-        : "W / S to climb and descend. A / D to bank.",
+        ? "Push the stick up to lower the nose. Pull down to raise it."
+        : "W or ↑ lowers the nose. S or ↓ raises it. A / D to bank.",
     );
   }
   updateUI();

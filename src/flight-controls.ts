@@ -47,8 +47,8 @@ export function bindFlightControls({
         Number(held.has("a") || held.has("arrowleft"));
     sim.input.pitch =
       stick?.pitch ??
-      Number(held.has("w") || held.has("arrowup")) -
-        Number(held.has("s") || held.has("arrowdown"));
+      Number(held.has("s") || held.has("arrowdown")) -
+        Number(held.has("w") || held.has("arrowup"));
     sim.input.throttle = Number(held.has("=")) - Number(held.has("-"));
   }
   function holdWater() {
@@ -156,9 +156,9 @@ export function bindFlightControls({
     );
     stick.pitch = Math.max(
       -1,
-      Math.min(1, (r.top + r.height / 2 - event.clientY) / 40),
+      Math.min(1, (event.clientY - r.top - r.height / 2) / 40),
     );
-    knob.style.transform = `translate(${stick.roll * 32}px,${-stick.pitch * 32}px)`;
+    knob.style.transform = `translate(${stick.roll * 32}px,${stick.pitch * 32}px)`;
     updateSteering();
   }
   joystick.addEventListener("pointerdown", (event) => {
