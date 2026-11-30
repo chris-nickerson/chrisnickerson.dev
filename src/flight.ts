@@ -168,7 +168,8 @@ export class Flight {
     this.force.addScaledVector(this.velocity, -0.00255 * airspeed);
     this.force.addScaledVector(this.lift, liftAcceleration);
     this.force.y -= 9.81;
-    // Rudder coordination and an accessible pitch response, not six-DOF CFD.
+    // Simplified handling: velocity is pulled toward the nose, as coordinated rudder would,
+    // and climb follows pitch directly so the aircraft answers the stick at once.
     const desiredV = this.forward.clone().multiplyScalar(airspeed);
     this.force.x += (desiredV.x - this.velocity.x) * 0.75;
     this.force.z += (desiredV.z - this.velocity.z) * 0.75;

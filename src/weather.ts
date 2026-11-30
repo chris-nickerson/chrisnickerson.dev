@@ -3,7 +3,7 @@ import { inletSun } from "./atmosphere";
 import { seededRandom, clamp, terrainHeight, hash } from "./terrain";
 import { Watershed, GRID } from "./hydrology";
 
-/** Raymarched, light-absorbing 3D cloud volumes. Every density sample comes from generated noise. */
+/** Raymarched cloud volumes, self-shadowed toward the sun, with density from a generated 3D noise texture. */
 export function createWeather(scene: T.Scene, low: boolean) {
   const random = seededRandom(442);
   const n = 48,

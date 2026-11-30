@@ -1,6 +1,6 @@
 import * as T from "three";
 import type { Flight } from "./flight";
-/** A bounded surface-only spray buffer. This never adds water to the irrigation solver. */
+/** Spray thrown up by the floats. It is visual only and never reaches the watershed. */
 export class SurfaceSpray {
   private positions = new Float32Array(420 * 3);
   private velocities = new Float32Array(420 * 3);
