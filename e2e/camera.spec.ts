@@ -43,9 +43,10 @@ for (const [width, height] of [
         await swipe(width * 0.4, i < 3 ? height * 0.2 : -height * 0.1);
       expect(Math.abs((await stats(page)).look.yaw)).toBeGreaterThan(1);
       await page.locator("#reset-view").click();
-      expect(Math.abs(Math.sin((await stats(page)).look.yaw))).toBeLessThan(
-        0.01,
-      );
+      expect(
+        Math.cos((await stats(page)).look.yaw),
+        "the view faces forward again",
+      ).toBeGreaterThan(0.9999);
       expect(errors).toEqual([]);
     });
 
@@ -75,6 +76,9 @@ for (const [width, height] of [
             stick,
             { ...look, x: look.x + (width * 0.25 * i) / 12 },
           ]);
+        const twoFingers = await stats(page);
+        expect(twoFingers.look.dragging, "the second finger orbits").toBe(true);
+        expect(Math.abs(twoFingers.look.yaw)).toBeGreaterThan(0.1);
         await touch("touchCancel");
         await expect
           .poll(async () => (await stats(page)).look.dragging)

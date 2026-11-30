@@ -157,11 +157,12 @@ views.forEach(([seed, width, moment], i) => {
           "#experience > :not(#scene),body > :not(#experience) {visibility:hidden!important}",
       });
       const tileWidth = Math.round((tileHeight * width) / height);
-      // Twelve levels of 255 absorbs GPU and driver noise; a change to lighting, framing or materials exceeds it.
+      // Matching renders measure about three levels of 255 from their tiles. Six leaves room for driver
+      // noise and still rejects a frame partway to another look, which measures about ten.
       expect(
         await differenceFromApproved(page, shot, tileOffsets[i], tileWidth),
         "inspect the render; if the change is intended, replace its tile in e2e/inlet-views.png",
-      ).toBeLessThanOrEqual(12);
+      ).toBeLessThanOrEqual(6);
       if (moment === "home") await launch.click();
       else
         await page.getByRole("button", { name: "Resume simulation" }).click();

@@ -35,9 +35,15 @@ test.describe("desktop", () => {
     });
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "My links", exact: true }).click();
-    await expect(page.locator("#contact-links a")).toHaveCount(
-      profile.links.length,
+    const links = page.locator("#contact-links a");
+    await expect(links.locator("span")).toHaveText(
+      profile.links.map(({ label }) => label),
     );
+    expect(
+      await links.evaluateAll((anchors) =>
+        anchors.map((a) => a.getAttribute("href")),
+      ),
+    ).toEqual(profile.links.map(({ url }) => url));
     await page.keyboard.press("Escape");
 
     await page.getByRole("button", { name: "Go flying", exact: true }).click();

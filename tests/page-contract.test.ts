@@ -49,18 +49,22 @@ test("page buttons name a real dialog or place", () => {
 
 test("browser tests select elements and simulation members that exist", () => {
   const simulation = read("src/simulation.ts");
+  const atlas = read("atlas/index.html");
   let checked = 0;
   for (const { name, text } of browserTests) {
+    // The atlas spec selects on the atlas page; every other spec on the flight page.
+    const html = name.endsWith("atlas.spec.ts") ? atlas : page;
+    const htmlIds = new Set(all(html, /\sid="([^"]+)"/g));
     for (const id of all(text, /["'`\s,(]#([a-z][\w-]*)/g)) {
       if (/^[0-9a-f]{3,8}$/.test(id)) continue;
-      assert.ok(ids.has(id), `${name} selects #${id}`);
+      assert.ok(htmlIds.has(id), `${name} selects #${id}`);
       checked++;
     }
     for (const [, attribute, value] of text.matchAll(
       /\[data-(\w+)="([a-z-]+)"\]/g,
     ))
       assert.ok(
-        page.includes(`data-${attribute}="${value}"`),
+        html.includes(`data-${attribute}="${value}"`),
         `${name} selects [data-${attribute}="${value}"]`,
       );
     for (const member of all(text, /\bsim\.(\w+)/g)) {

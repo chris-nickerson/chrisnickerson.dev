@@ -16,7 +16,8 @@ export default defineConfig({
   webServer: {
     command: `npx vite build && npx vite preview --host 127.0.0.1 --port ${port} --strictPort`,
     url: `http://127.0.0.1:${port}/`,
-    reuseExistingServer: !process.env.CI,
+    // Always build the working tree; a server left on the port fails the run instead of testing an old build.
+    reuseExistingServer: false,
   },
   projects: [
     {
@@ -27,8 +28,16 @@ export default defineConfig({
     {
       name: "webkit",
       use: { browserName: "webkit" },
-      // Touch input, GPU-context loss and the visual references need Chromium's DevTools protocol or its renderer.
-      testMatch: ["opening.spec.ts", "night.spec.ts", "landing.spec.ts"],
+      // These need Chromium: multi-touch and heap inspection go through its DevTools protocol, and the
+      // reference views and rainbow colours are calibrated on its renderer.
+      testIgnore: [
+        "camera.spec.ts",
+        "graphics-loss.spec.ts",
+        "inlet-views.spec.ts",
+        "journey.spec.ts",
+        "rain-run.spec.ts",
+        "rainbow.spec.ts",
+      ],
     },
   ],
 });
