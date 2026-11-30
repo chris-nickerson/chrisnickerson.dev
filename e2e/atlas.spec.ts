@@ -15,10 +15,17 @@ test("the relief atlas relights, inspects each berth and restores its light", as
     page.evaluate(() =>
       performance.getEntriesByType("resource").map((entry) => entry.name),
     );
+  // Leaving the flight while it still loads makes WebKit log the cancelled requests as errors.
+  async function settled() {
+    await ready(page);
+    await page.waitForFunction(
+      () => window.__AFTER_RAIN__!.stats().rainbow.ready,
+    );
+  }
   await page.goto("./");
   const entry = page.getByRole("link", { name: "Relief atlas", exact: true });
   await expect(entry).toBeVisible();
-  await ready(page);
+  await settled();
   expect(
     (await resources()).filter((url) => /relief-(west|east)/.test(url)),
     "the flight loads no atlas plates",
@@ -90,6 +97,7 @@ test("the relief atlas relights, inspects each berth and restores its light", as
 
   await page.getByRole("link", { name: "Back to flight" }).click();
   await expect(page).toHaveURL(baseURL!);
+  await settled();
   await page.goBack();
   const restored = await light.inputValue();
   expect(["0", "100"]).toContain(restored);
