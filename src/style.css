@@ -1904,13 +1904,9 @@ html:not(.profile-ready) .introduction {
 .on-water .introduction,
 .on-water #water,
 .on-water #touch-water,
+.on-water #autopilot,
+.on-water .pilot-help,
 .on-water .world-tools .divider {
-  display: none;
-}
-.on-water #autopilot {
-  display: none;
-}
-.on-water .pilot-help {
   display: none;
 }
 @media (max-width: 800px) {

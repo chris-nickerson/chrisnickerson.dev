@@ -74,7 +74,7 @@ function swanGeometry() {
     d,
     t,
   ]);
-  function surface(sections: Section[], i: number, angle: number): Point {
+  function sectionPoint(sections: Section[], i: number, angle: number): Point {
     const [z, y, width, depth] = sections[i];
     const before = sections[Math.max(0, i - 1)],
       after = sections[Math.min(sections.length - 1, i + 1)];
@@ -91,8 +91,8 @@ function swanGeometry() {
       const a = (j * Math.PI * 2) / sides;
       const eye = i === 3 && (j === 0 || j === sides / 2);
       vertex(
-        surface(body, i, a),
-        surface(waterBody, i, a),
+        sectionPoint(body, i, a),
+        sectionPoint(waterBody, i, a),
         eye ? 0x272a2a : body[i][4],
       );
     }
