@@ -63,9 +63,13 @@ for (const [width, height] of [
         await expect(page.locator("#story-heading")).toHaveText(heading);
         await expect(story).toHaveJSProperty("scrollTop", 0);
         if (id === "memory") {
+          const { beforeLink, link, afterLink } = profile.bio;
           await expect(page.locator("#story-body .bio")).toHaveText(
-            profile.oneLineBio,
+            beforeLink + link.label + afterLink,
           );
+          await expect(
+            story.getByRole("link", { name: "Writer", exact: true }),
+          ).toHaveAttribute("href", "https://writer.com/");
           await expect(page.locator("#story-body .personal-copy p")).toHaveText(
             profile.aboutMe.split(/\n\s*\n/),
           );

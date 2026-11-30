@@ -13,19 +13,19 @@ export const placeContent: Record<
   memory: {
     title: "The field station",
     subtitle: "A little about me",
-    copy: "Growing up in New Jersey, studying aerospace, and how I found my way to WRITER.",
+    copy: "I grew up in the northeast, studied aerospace, and now work on AI agents.",
     action: "Read about me",
   },
   workshop: {
     title: "The workshop",
     subtitle: "Things I’ve built",
-    copy: "The harness behind WRITER Agent, two iOS apps, and the tools I build for my own work.",
+    copy: "Some of what I’ve built at Writer and on my own time.",
     action: "Explore my work",
   },
   dock: {
     title: "The quiet dock",
     subtitle: "Away from the keyboard",
-    copy: "A bit about airplanes and where Taylor and I have been lately.",
+    copy: "A bit about the floatplane and some trips Taylor and I have taken.",
     action: "Read more",
   },
 };
@@ -38,6 +38,13 @@ export function renderParagraphs(host: HTMLElement, value: string) {
     p.textContent = text.trim();
     host.append(p);
   }
+}
+function renderBio(host: HTMLElement) {
+  const { beforeLink, link, afterLink } = profile.bio;
+  const writer = document.createElement("a");
+  writer.href = link.url;
+  writer.textContent = link.label;
+  host.replaceChildren(beforeLink, writer, afterLink);
 }
 function renderLinks(host: HTMLElement) {
   const icon = document.querySelector<HTMLTemplateElement>(
@@ -56,7 +63,7 @@ function renderLinks(host: HTMLElement) {
   }
 }
 export function populateProfile() {
-  document.getElementById("bio")!.textContent = profile.oneLineBio;
+  renderBio(document.getElementById("bio")!);
   renderParagraphs(document.getElementById("about-personal")!, profile.aboutMe);
   renderLinks(document.getElementById("contact-links")!);
 }
@@ -71,7 +78,7 @@ export function renderStory(id: PlaceId) {
   if (id === "memory") {
     const bio = document.createElement("p");
     bio.className = "bio";
-    bio.textContent = profile.oneLineBio;
+    renderBio(bio);
     const copy = document.createElement("div");
     copy.className = "personal-copy";
     renderParagraphs(copy, profile.aboutMe);

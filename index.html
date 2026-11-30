@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#203d3f" />
     <meta
       name="description"
-      content="I’m Chris Nickerson, a staff software engineer at WRITER. I work on the harness and memory for WRITER Agent. Before WRITER, I built GhostHost."
+      content="I’m Chris Nickerson, a staff software engineer at Writer. I work on the harness and memory for Writer Agent. I’m also a huge airplane nerd."
     />
     <title>Chris Nickerson</title>
     <script>
@@ -93,7 +93,7 @@
             alt=""
           />
           <span
-            ><strong>Chris</strong><span>Staff engineer at WRITER</span></span
+            ><strong>Chris</strong><span>Staff engineer at Writer</span></span
           >
         </button>
         <nav aria-label="Main">
@@ -123,8 +123,8 @@
         <p class="small-intro">Hi, I’m</p>
         <h1 id="title"><b id="hero-name">Chris</b><span>.</span></h1>
         <p class="intro-copy">
-          I’m a software engineer in California. I build AI agents that help
-          people get work done. I also like airplanes. Want to fly one?
+          I work on AI agents at Writer. I’m also a huge airplane nerd, so I
+          built a floatplane you can fly around this site.
         </p>
         <div class="hero-actions">
           <button class="primary" data-open="places">
@@ -481,7 +481,7 @@
       <div class="sheet-inner">
         <h2 id="places-heading">Around the inlet</h2>
         <p class="bio">
-          Pick a spot to land. The flight takes about six seconds.
+          Pick a spot and I’ll fly you there. It takes about 6 seconds.
         </p>
         <div class="place-list">
           <article>
@@ -490,7 +490,7 @@
             </svg>
             <div>
               <h3>A little about me</h3>
-              <p>The field station · Where I’m from and how I think</p>
+              <p>The field station · Where I’m from and how I got into AI</p>
               <div class="place-actions">
                 <button data-visit="memory" disabled>
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -507,7 +507,7 @@
             </svg>
             <div>
               <h3>Things I’ve built</h3>
-              <p>The workshop · WRITER Agent, iOS apps, and side projects</p>
+              <p>The workshop · Writer Agent, ios apps, and side projects</p>
               <div class="place-actions">
                 <button data-visit="workshop" disabled>
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -524,7 +524,7 @@
             </svg>
             <div>
               <h3>Away from the keyboard</h3>
-              <p>The quiet dock · Airplanes and travel</p>
+              <p>The quiet dock · The floatplane and a few trips</p>
               <div class="place-actions">
                 <button data-visit="dock" disabled>
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -560,96 +560,87 @@
     <template id="workshop-stories">
       <div class="project-stories">
         <section>
-          <h3>Rewriting the WRITER Agent harness</h3>
+          <h3>Rewriting the Writer Agent harness</h3>
           <p>
-            I led the rewrite of the harness behind WRITER Agent. It’s the part
-            of the product that lets the agent carry a task through several
-            steps, like finding information in a set of documents and using it
-            to put together a presentation. As more people on our team began
-            building tools for the agent, I wanted them to be able to add
-            something new with confidence that the workflows customers already
-            depended on would keep working.
+            I led the rewrite of the harness that powers Writer Agent. The
+            harness is what lets the agent do things like find information in a
+            few documents and use it to build a presentation. As more people on
+            the team started building tools for the agent, I wanted them to be
+            able to add tools without breaking workflows customers already used.
           </p>
         </section>
         <section>
-          <h3>Giving people a say in what the agent remembers</h3>
+          <h3>Agent memory</h3>
           <p>
-            I led our work on agent memory. If you’ve shown the agent how your
-            team writes a weekly report, it’s handy to have it remember that
-            next Friday. And when your team changes how it works, you can ask
-            the agent to remember the new instructions or forget the old ones.
+            I led our work on agent memory. If you show the agent how your team
+            writes a weekly report, you can have it remember that the next time
+            you need the report. If the process changes, you can ask it to
+            remember the new instructions or forget the old ones.
           </p>
         </section>
         <section>
-          <h3>Building presentations in WRITER Agent</h3>
+          <h3>Building presentations in Writer Agent</h3>
           <p>
-            I built the feature that lets you create a PowerPoint presentation
-            with the agent. You can start from scratch or give it a template
-            your team already uses. I cared about that second case because teams
-            put real thought into how they present their work, down to how they
-            lay out a chart or a comparison.
+            I built the feature that lets the agent make powerpoint
+            presentations. You can start from scratch or give it a template your
+            team already uses. I wanted it to work with templates because teams
+            already have their own ways of laying out things like charts and
+            comparisons.
           </p>
         </section>
         <section>
           <h3>Alibi Shift</h3>
           <p>
-            Alibi Shift is a deduction game I built for iOS. A theft took place,
-            and you have three snapshots of the evening, ten minutes apart. You
-            know which room the theft happened in. To find out who was there,
-            you piece together where everyone was from sightings and clues about
-            who moved between rooms. The puzzles run offline.
+            Alibi Shift is a deduction game I built for ios. You get 3 snapshots
+            of the evening, 10 minutes apart, and you know which room the theft
+            happened in. You use sightings and clues about who moved between
+            rooms to figure out who was there. The puzzles run offline.
           </p>
           <p>
-            I recently reworked the first lesson. At nine o’clock, Ada is in the
-            study and Beck is in the gallery. There are three people, three
-            rooms, and one person in each room. Where does that leave Cleo? Tap
-            a room and you’ve made your first move on the actual board. That was
-            a much better way to explain the game than asking someone to read
-            the rules up front.
+            I reworked the first lesson so you can actually play it. At 9, Ada
+            is in the study and Beck is in the gallery. There are 3 people, 3
+            rooms, and one person in each room. Where does that leave Cleo? You
+            tap a room to make your first move. That made more sense to me than
+            having people read the rules up front.
           </p>
         </section>
         <section>
           <h3>Anchors</h3>
           <p>
-            Anchors is an iOS app for saving places. The part of a
-            recommendation I want to keep is usually what my friend said about
-            the place. In Anchors, if you save a spot from a friend’s list,
-            their advice comes with it. You can add a private note of your own
-            and have it come up when you get there.
+            Anchors is an ios app I built for saving places. When a friend
+            recommends somewhere, I usually want to save what they said about it
+            too. If you save a spot from a friend’s list, their advice comes
+            with it. You can add your own private note and have it come up when
+            you get there.
           </p>
           <p>
-            I spent a surprising amount of time on one question the app asks
-            after a visit. “Would you go back?” makes sense after you’ve stayed
-            a while and left. It’s a strange thing for your phone to ask while
-            you’re still there. The app works out visits on the device, and if
-            you come back before it asks, it withdraws the question. What you
-            write down afterward is there the next time you visit.
+            I spent a surprising amount of time on when the app should ask
+            “Would you go back?” It’s a weird thing to ask if you’re still
+            there. The app figures out visits on the device. If you come back
+            before it asks, it cancels the question. Anything you wrote down is
+            there the next time you visit.
           </p>
         </section>
         <section>
           <h3>Software Factory</h3>
           <p>
-            I want to be able to hand a coding agent a hard bug and go work on
-            something else. When I come back, I want to see how it reproduced
-            the failure, why it chose that fix, and what happened when it tried
-            the same thing again. Software Factory is where I’m teaching agents
-            to do the engineering I’d want from a teammate.
+            I built Software Factory because I want to be able to give a coding
+            agent a hard bug and go work on something else. When I come back, I
+            want to see how it reproduced the bug, why it chose that fix, and
+            whether the same steps still cause the problem.
           </p>
           <p>
-            Take the eclipse that opens this site. My first test checked that
-            the “Go flying” button was enabled during the fade. Factory gave the
-            change to a model that hadn’t written it. The reviewer caught
-            something the test had missed. A button can be enabled while the
-            fading artwork still covers it. The test now pauses the fade, clicks
-            the button, and checks that you’re piloting the plane.
+            I used it on the eclipse at the start of this site. My first test
+            checked that the “Go flying” button was enabled during the fade.
+            Factory had a different model review it, and it caught that the
+            artwork could still be covering the button. The test now pauses the
+            fade, clicks the button, and checks that you’re actually flying.
           </p>
           <p>
-            Once I trust one agent to carry a change that far, I can give
-            several agents different problems at the same time. One can be
-            tracing a slowdown while another compares two designs against the
-            same workload. I can pick up either branch, see what the agent
-            learned, and decide whether it’s ready to ship without doing the
-            work a second time.
+            I also use it to give a few agents different problems at the same
+            time. One can look into a slowdown while another compares two
+            designs with the same workload. I can look at either branch, see
+            what it found, and decide if it’s ready to ship.
           </p>
           <p>
             <a href="https://github.com/chris-nickerson/factory"
@@ -660,17 +651,16 @@
         <section>
           <h3>GhostHost</h3>
           <p>
-            Before WRITER, I built a chatbot that small businesses could put on
-            their websites. Each business supplied its own material. For a
-            restaurant, that might include a menu, opening hours, and details
-            about the space. GhostHost looked up the relevant passages in
-            Pinecone when a guest asked a question.
+            Each business using GhostHost supplied its own information. A
+            restaurant might give it a menu, hours, and some details about the
+            space. When someone asked a question, the chatbot searched that
+            information in Pinecone.
           </p>
           <p>
-            I liked working on what came after the answer. If you asked where
-            the pub was, GhostHost could put a directions button underneath the
-            address. If you wanted a table, an OpenTable integration let you
-            make a reservation from the chat.
+            One thing I liked building was what the chatbot could do after it
+            answered. If you asked where the pub was, it could show a directions
+            button under the address. You could also book a table through
+            OpenTable without leaving the chat.
           </p>
           <figure>
             <img
@@ -680,8 +670,7 @@
               alt="A guest asks where the pub is. GhostHost replies with its address and a Get Directions button."
             />
             <figcaption>
-              GhostHost is offline now. This screenshot is from the original
-              service.
+              GhostHost is offline now, but I still have the old screenshots.
               <a href="https://ghosthost.ai/learn-more"
                 >More GhostHost screenshots</a
               >.
@@ -757,8 +746,8 @@
       <div class="sheet-inner">
         <h2 id="notes-heading">How the inlet works</h2>
         <p class="bio">
-          The browser generates the terrain and simulates the flight. You can
-          grab the controls or leave the plane on autopilot.
+          I built this to generate the terrain and run the flight in your
+          browser. You can fly the plane yourself or leave it on autopilot.
         </p>
         <dl>
           <dt>In the air</dt>
@@ -823,12 +812,12 @@
     </noscript>
     <div class="no-script">
       I’m Chris Nickerson. I built GhostHost and now work on agent tools and
-      memory at WRITER. You can see the
+      memory at <a href="https://writer.com/">Writer</a>. You can see the
       <a href="https://ghosthost.ai/learn-more"
         >original GhostHost screenshots</a
       >
-      or find me on <a href="https://github.com/chris-nickerson">GitHub</a>.
-      Explore the <a href="./atlas/">relief atlas</a>.
+      or find me on <a href="https://github.com/chris-nickerson">GitHub</a>. You
+      can also look around the inlet in the <a href="./atlas/">relief atlas</a>.
     </div>
     <template id="outbound-link-icon">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

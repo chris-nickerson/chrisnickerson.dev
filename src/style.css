@@ -741,6 +741,10 @@ kbd {
   line-height: 1.6;
   letter-spacing: -0.3px;
 }
+.sheet .bio a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
 .sheet-footer {
   margin-top: 29px;
   display: flex;
