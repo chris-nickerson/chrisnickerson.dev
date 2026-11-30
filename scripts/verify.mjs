@@ -14,8 +14,8 @@ import {
 import { chromium, expect } from "@playwright/test";
 import fs from "node:fs/promises";
 import os from "node:os";
-import { isConfigured, profile } from "../src/profile.ts";
-const displayName = isConfigured(profile.fullName) ? profile.fullName : "Chris";
+import { profile } from "../src/profile.ts";
+const displayName = "Chris";
 const aboutHeading = `Hi, I’m ${displayName}.`;
 const browser = await chromium.launch({ headless: true, channel });
 const report = {
@@ -148,10 +148,7 @@ await run(
     await expect(
       page.getByRole("heading", { name: aboutHeading }),
     ).toBeVisible();
-    const aboutMe = isConfigured(profile.aboutMe)
-      ? profile.aboutMe
-      : "I work across most of the stack.";
-    await expect(page.locator("#about-personal")).toHaveText(aboutMe, {
+    await expect(page.locator("#about-personal")).toHaveText(profile.aboutMe, {
       useInnerText: true,
     });
     await shot(page, "final-about");
@@ -161,7 +158,7 @@ await run(
       .first()
       .click();
     await expect(
-      page.locator("#contact-links a, #contact-note:not([hidden])").first(),
+      page.locator("#contact-links a").first(),
     ).toBeVisible();
     await shot(page, "final-contact");
     await page.keyboard.press("Escape");

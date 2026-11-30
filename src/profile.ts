@@ -1,5 +1,4 @@
 export const profile = {
-  fullName: "Chris",
   oneLineBio:
     "I’m a staff software engineer at WRITER. I grew up in New Jersey and lived in Boston for a while. These days I live in California with my wife, Taylor.",
   // Separate paragraphs with a blank line. Plain text, never HTML.
@@ -15,14 +14,12 @@ On my own time, I’ve built a couple of iOS apps, Alibi Shift and Anchors. I al
   personalNotes: `I’ve loved airplanes since before I studied aerospace. For this site I picked a floatplane, which gave me an excuse to work out how a pair of floats should meet the water. If you watch one of the landings, you can see the nose come up just before they touch.
 
 Taylor and I like to get outside here in California, and we travel together whenever we can. We went to Japan and, more recently, Tanzania. I’m picking out some photos from those trips and from Alaska to put here.`,
-  selectedProjects: "",
-  github: "https://github.com/chris-nickerson",
-  linkedin: "https://www.linkedin.com/in/christopherjnickerson",
-  email: "",
-  resume: "",
   links: [
+    { label: "GitHub", url: "https://github.com/chris-nickerson" },
+    {
+      label: "LinkedIn",
+      url: "https://www.linkedin.com/in/christopherjnickerson",
+    },
     { label: "View source", url: "https://github.com/chris-nickerson/homepage" },
   ],
 };
-export const isConfigured = (value: string) =>
-  !!value.trim() && !value.includes("{{");
