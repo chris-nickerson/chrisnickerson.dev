@@ -95,6 +95,17 @@ for (const [width, height] of [
           await expect(page.locator("#story-body > p")).toHaveText(
             profile.personalNotes.split(/\n\s*\n/),
           );
+          const photos = story.getByRole("region", { name: "Travel photos" });
+          await expect(photos.locator("figcaption")).toHaveText([
+            "Japan",
+            "Alaska",
+          ]);
+          const images = photos.getByRole("img");
+          await expect(images).toHaveCount(2);
+          for (const photo of await images.all()) {
+            await photo.scrollIntoViewIfNeeded();
+            await photo.evaluate((img: HTMLImageElement) => img.decode());
+          }
           expect(
             await page
               .locator("#story-body a")
