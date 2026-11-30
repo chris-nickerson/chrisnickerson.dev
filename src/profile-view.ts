@@ -1,4 +1,4 @@
-import { isConfigured, profile } from "./profile";
+import { profile } from "./profile";
 import type { PlaceId } from "./places";
 
 export const placeContent: Record<
@@ -30,13 +30,9 @@ export const placeContent: Record<
   },
 };
 
-const aboutMe = isConfigured(profile.aboutMe)
-  ? profile.aboutMe
-  : "I work across most of the stack.";
-
 function renderParagraphs(host: HTMLElement, value: string) {
   host.replaceChildren();
-  for (const text of value.split(/\n\s*\n/).filter((p) => p.trim())) {
+  for (const text of value.trim().split(/\n\s*\n/)) {
     const p = document.createElement("p");
     p.textContent = text.trim();
     host.append(p);
@@ -44,52 +40,23 @@ function renderParagraphs(host: HTMLElement, value: string) {
 }
 function renderLinks(host: HTMLElement) {
   host.replaceChildren();
-  const links = [
-    ["Email", profile.email],
-    ["GitHub", profile.github],
-    ["LinkedIn", profile.linkedin],
-    ["Résumé", profile.resume],
-    ...profile.links.map(({ label, url }) => [label, url]),
-  ];
-  let available = 0;
-  for (const [label, value] of links) {
-    const valid =
-      isConfigured(value) &&
-      (label === "Email"
-        ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-        : /^https:\/\//.test(value));
-    if (!valid) continue;
+  for (const { label, url } of profile.links) {
     const row = document.createElement("a");
     const title = document.createElement("span");
     title.textContent = label;
     const detail = document.createElement("small");
-    detail.textContent = label === "Email" ? value : "Open";
+    detail.textContent = "Open";
     row.append(title, detail);
-    row.href = label === "Email" ? `mailto:${value}` : value;
-    if (label !== "Email") {
-      row.target = "_blank";
-      row.rel = "noopener noreferrer";
-    }
-    available++;
+    row.href = url;
+    row.target = "_blank";
+    row.rel = "noopener noreferrer";
     host.append(row);
   }
-  return available;
 }
 export function populateProfile() {
-  const name = isConfigured(profile.fullName) ? profile.fullName : "Chris";
-  document.getElementById("header-name")!.textContent = name;
-  document.getElementById("about-name")!.textContent = name;
-  document.getElementById("hero-name")!.textContent = name;
-  if (isConfigured(profile.oneLineBio))
-    document.getElementById("bio")!.textContent = profile.oneLineBio;
-  renderParagraphs(document.getElementById("about-personal")!, aboutMe);
-  if (isConfigured(profile.selectedProjects)) {
-    const selected = document.getElementById("selected-custom")!;
-    selected.textContent = profile.selectedProjects;
-    selected.hidden = false;
-  }
-  const available = renderLinks(document.getElementById("contact-links")!);
-  document.getElementById("contact-note")!.hidden = available > 0;
+  document.getElementById("bio")!.textContent = profile.oneLineBio;
+  renderParagraphs(document.getElementById("about-personal")!, profile.aboutMe);
+  renderLinks(document.getElementById("contact-links")!);
 }
 
 export function renderStory(id: PlaceId) {
@@ -102,32 +69,22 @@ export function renderStory(id: PlaceId) {
   if (id === "memory") {
     const bio = document.createElement("p");
     bio.className = "bio";
-    bio.textContent = isConfigured(profile.oneLineBio)
-      ? profile.oneLineBio
-      : "I’m Chris, a staff software engineer at WRITER.";
-    body.append(bio);
+    bio.textContent = profile.oneLineBio;
     const copy = document.createElement("div");
     copy.className = "personal-copy";
-    renderParagraphs(copy, aboutMe);
-    body.append(copy);
+    renderParagraphs(copy, profile.aboutMe);
+    body.append(bio, copy);
   } else if (id === "workshop") {
     const template =
       document.querySelector<HTMLTemplateElement>("#workshop-stories")!;
     body.append(template.content.cloneNode(true));
   } else {
-    if (isConfigured(profile.personalNotes))
-      renderParagraphs(body, profile.personalNotes);
+    renderParagraphs(body, profile.personalNotes);
     const photos = document.querySelector<HTMLTemplateElement>("#trip-photos")!;
-    body.append(photos.content.cloneNode(true));
     const links = document.createElement("div");
     links.className = "contact-links";
-    body.append(links);
-    if (!renderLinks(links)) {
-      const note = document.createElement("p");
-      note.className = "contact-note";
-      note.textContent = "No public links yet.";
-      body.append(note);
-    }
+    renderLinks(links);
+    body.append(photos.content.cloneNode(true), links);
   }
   document.getElementById("story-visit")!.textContent =
     `Fly to ${content.title.toLowerCase()}`;
