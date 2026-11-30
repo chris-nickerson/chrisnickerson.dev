@@ -58,7 +58,6 @@ button svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-button[hidden],
 [hidden] {
   display: none !important;
 }
@@ -346,11 +345,6 @@ button[hidden],
   background: #fff;
   color: #183b36;
 }
-.primary svg {
-  height: 20px;
-  width: 20px;
-  fill: none;
-}
 .instruments {
   position: absolute;
   right: 47px;
@@ -406,12 +400,12 @@ button[hidden],
   stroke: none;
   transform-origin: 25px 25px;
 }
-.compass span {
+.instruments .compass span {
   position: absolute;
   top: -15px;
   left: 22px;
-  font-size: 10px !important;
-  color: #f2f2e3 !important;
+  font-size: 10px;
+  color: #f2f2e3;
 }
 .bottom-bar {
   position: absolute;
@@ -469,7 +463,6 @@ button[hidden],
   display: inline;
 }
 #help {
-  width: 26px;
   min-height: 26px;
   display: grid;
   place-items: center;
@@ -523,7 +516,6 @@ kbd {
 }
 .piloting .introduction {
   opacity: 0;
-  pointer-events: none;
   transform: translateY(12px);
   visibility: hidden;
 }
@@ -568,13 +560,13 @@ kbd {
   font-size: 12px;
   opacity: 0.85;
 }
-.map-legend {
+.watershed-panel .map-legend {
   display: flex;
   align-items: center;
-  font-size: 11px !important;
+  font-size: 11px;
   gap: 6px;
   flex-wrap: wrap;
-  color: #e2e8d7 !important;
+  color: #e2e8d7;
 }
 .map-legend span {
   width: 7px;
@@ -694,48 +686,11 @@ kbd {
   line-height: 1.6;
   letter-spacing: -0.3px;
 }
-.work {
-  margin-top: 38px;
-}
-.work h3 {
-  font-size: 12px;
-  font-weight: 400;
-  color: #627268;
-  border-bottom: 1px solid #bac4b6;
-  padding-bottom: 13px;
-}
-.work article {
-  display: flex;
-  gap: 22px;
-  padding: 18px 0;
-  border-bottom: 1px solid #c5cdbf;
-}
-.work article > span {
-  color: #849183;
-  font-size: 11px;
-  padding-top: 4px;
-}
-.work h4 {
-  font-size: 18px;
-  font-weight: 500;
-  letter-spacing: -0.3px;
-  margin: 0 0 8px;
-}
-.work p {
-  font-size: 14px;
-  color: #586b5f;
-  line-height: 1.65;
-  margin: 0;
-}
 .sheet-footer {
   margin-top: 29px;
   display: flex;
   align-items: center;
   gap: 21px;
-}
-.sheet-footer > span {
-  font-size: 11px;
-  color: #6c7d6e;
 }
 .dark-button {
   background: #29473c;
@@ -753,8 +708,7 @@ kbd {
 .contact-links {
   margin-top: 55px;
 }
-.contact-links a,
-.contact-links > div {
+.contact-links a {
   padding: 19px 0;
   border-bottom: 1px solid #bfc9ba;
   display: flex;
@@ -951,9 +905,6 @@ html:not(.profile-ready) .introduction {
   }
 }
 @media (max-width: 560px) {
-  #experience {
-    min-height: 560px;
-  }
   .site-header {
     top: 21px;
     left: 20px;
@@ -991,9 +942,6 @@ html:not(.profile-ready) .introduction {
     min-height: 46px;
     font-size: 13px;
     gap: 9px;
-  }
-  .hero-actions {
-    gap: 20px;
   }
   .instruments {
     right: 23px;
@@ -1041,7 +989,6 @@ html:not(.profile-ready) .introduction {
     gap: 7px;
   }
   .quiet-controls #help {
-    width: 23px;
     min-height: 23px;
   }
   #water span {
@@ -1052,7 +999,7 @@ html:not(.profile-ready) .introduction {
     font-size: 11px;
   }
   .pilot-help {
-    display: none !important;
+    display: none;
   }
   .touch-controls {
     display: flex;
@@ -1155,15 +1102,6 @@ html:not(.profile-ready) .introduction {
   }
   .sheet-tools {
     padding-inline: 15px;
-  }
-  .work {
-    margin-top: 27px;
-  }
-  .work article {
-    gap: 16px;
-  }
-  .work p {
-    font-size: 13px;
   }
   .contact-sheet .sheet-inner {
     padding-top: 54px;
@@ -1392,9 +1330,6 @@ html:not(.profile-ready) .introduction {
   min-width: 28px;
   min-height: 40px;
 }
-.bottom-bar #help {
-  min-width: 28px;
-}
 .identity span span {
   display: block;
   margin-top: 5px;
@@ -1404,10 +1339,6 @@ html:not(.profile-ready) .introduction {
 @media (max-width: 560px) {
   .site-header nav {
     gap: 14px;
-    font-size: 12px;
-  }
-  .site-header nav button:nth-child(2) {
-    font-size: 12px;
   }
   .identity span span {
     font-size: 10px;
@@ -1562,11 +1493,6 @@ html:not(.profile-ready) .introduction {
 .identity {
   text-shadow: 0 1px 3px rgba(5, 23, 25, 0.6);
 }
-@media (max-height: 500px) {
-  .watershed-panel .growth-button {
-    margin-left: 20px;
-  }
-}
 @media (max-width: 560px), (max-height: 500px) and (max-width: 960px) {
   .watershed-panel {
     display: flex;
@@ -1614,17 +1540,12 @@ html:not(.profile-ready) .introduction {
   }
 }
 .rain-invitation {
+  margin: 18px 0 28px;
+  padding: 3px 0;
+  color: #243d35;
   text-align: left;
   font-size: 14px;
   line-height: 1.4;
-  border-left: 1px solid var(--line);
-  padding: 3px 0 3px 20px;
-}
-.rain-invitation span {
-  display: block;
-  font-size: 12px;
-  opacity: 0.65;
-  margin-top: 3px;
 }
 .rain-diagram {
   width: 100%;
@@ -1786,10 +1707,6 @@ html:not(.profile-ready) .introduction {
 @media (max-width: 560px) {
   .rain-invitation {
     font-size: 13px;
-    padding-left: 14px;
-  }
-  .rain-invitation span {
-    font-size: 11px;
   }
   .rain-panel h2 {
     font-size: 20px;
@@ -2094,9 +2011,6 @@ html:not(.profile-ready) .introduction {
   .landing-approach .pilot-power {
     bottom: 220px;
   }
-  .on-water .pilot-power {
-    bottom: 135px;
-  }
   .reset-view {
     top: auto;
     bottom: 82px;
@@ -2129,19 +2043,8 @@ html:not(.profile-ready) .introduction {
   }
 }
 @media (max-width: 560px) {
-  .settled-water .landing-panel {
-    padding: 12px 16px;
-  }
-  .settled-water .landing-panel > p:first-child {
-    display: none;
-  }
-  .settled-water .landing-panel h2 {
-    font-size: 18px;
-    margin-bottom: 5px;
-  }
   .settled-water .landing-panel > p {
     font-size: 12px;
-    margin-bottom: 8px;
   }
   .settled-water .landing-panel .primary {
     min-height: 40px;
@@ -2173,23 +2076,7 @@ html:not(.profile-ready) .introduction {
 .personal-copy p {
   white-space: pre-line;
 }
-.notes-expedition {
-  margin: 18px 0 28px;
-  color: #243d35;
-  border-left: 0;
-  padding-left: 0;
-  text-align: left;
-}
-.notes-expedition span {
-  display: block;
-  font-size: 13px;
-  color: #607367;
-  margin-top: 6px;
-}
 @media (max-width: 560px) {
-  .site-header nav button {
-    font-size: 12px;
-  }
   .flight-invitation {
     font-size: 13px;
   }
@@ -2263,15 +2150,10 @@ html:not(.profile-ready) .introduction {
   background: #f9f7eb;
   box-shadow: 0 2px 3px #253d3210;
 }
-.trip-frame,
-.trip-prints img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-}
 .trip-frame {
   display: grid;
+  width: 100%;
+  aspect-ratio: 4 / 3;
   place-items: center;
   background: #dfd4bc;
   color: #897856;
