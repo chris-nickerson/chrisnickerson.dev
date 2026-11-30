@@ -23,7 +23,8 @@ import { RainRun, createGroves } from "./rainrun";
 import { SurfaceSpray } from "./surface-spray";
 import { WaterRelease } from "./water-release";
 import { Arrival } from "./arrival";
-import { clamp, terrainHeight } from "./terrain";
+import { LookAround } from "./look-around";
+import { terrainHeight } from "./terrain";
 
 export type Quality = "auto" | "high" | "low";
 
@@ -96,12 +97,7 @@ export class Simulation {
   private saveClock = 0;
   private uiClock = 0;
   private readonly framing = new CameraFraming(this.camera);
-  private orbit = 0;
-  private orbitTarget = 0;
-  private tilt = 0;
-  private tiltTarget = 0;
-  private dragPointer?: number;
-  private orbitVelocity = 0;
+  private readonly look = new LookAround();
   private surfaceMix = 0;
   private readonly adaptiveQuality = new AdaptiveQuality();
   private route!: T.Line;
@@ -301,7 +297,15 @@ export class Simulation {
       this.render(true);
       this.host.append(this.renderer.domElement);
       const options = { signal };
-      this.host.addEventListener("pointerdown", this.pointerDown, options);
+      this.look.listen(
+        this.host,
+        signal,
+        () => this.paused,
+        () => {
+          this.updateCamera(0, true);
+          this.render();
+        },
+      );
       this.host.addEventListener("dblclick", () => this.resetView(), options);
       window.addEventListener("resize", this.resize, options);
       document.addEventListener(
@@ -437,70 +441,12 @@ export class Simulation {
       this.render();
     }
   };
-  private pointerDown = (e: PointerEvent) => {
-    if (e.button !== 0 || this.dragPointer !== undefined) return;
-    this.dragPointer = e.pointerId;
-    this.orbitVelocity = 0;
-    this.host.focus({ preventScroll: true });
-    this.host.setPointerCapture(e.pointerId);
-    let x = e.clientX,
-      y = e.clientY,
-      t = e.timeStamp;
-    const move = (m: PointerEvent) => {
-      if (m.pointerId !== this.dragPointer) return;
-      const dx = ((m.clientX - x) / Math.max(320, this.host.clientWidth)) * 3.2;
-      const dy =
-        ((m.clientY - y) / Math.max(400, this.host.clientHeight)) * 1.05;
-      this.orbitTarget += dx;
-      this.tiltTarget = clamp(this.tiltTarget + dy, -0.12, 0.65);
-      this.orbitVelocity = clamp(
-        dx / Math.max(0.016, (m.timeStamp - t) / 1000),
-        -1.5,
-        1.5,
-      );
-      x = m.clientX;
-      y = m.clientY;
-      t = m.timeStamp;
-      if (this.paused) {
-        this.orbit = this.orbitTarget;
-        this.tilt = this.tiltTarget;
-        this.updateCamera(0, true);
-        this.render();
-      }
-    };
-    const up = (m: PointerEvent) => {
-      if (m.pointerId !== this.dragPointer) return;
-      if (m.type !== "pointerup" || m.timeStamp - t > 90 || this.paused)
-        this.orbitVelocity = 0;
-      this.dragPointer = undefined;
-      this.host.removeEventListener("pointermove", move);
-      this.host.removeEventListener("pointerup", up);
-      this.host.removeEventListener("pointercancel", up);
-      this.host.removeEventListener("lostpointercapture", up);
-      if (this.host.hasPointerCapture(e.pointerId))
-        this.host.releasePointerCapture(e.pointerId);
-    };
-    const options = { signal: this.lifetime.signal };
-    this.host.addEventListener("pointermove", move, options);
-    this.host.addEventListener("pointerup", up, options);
-    this.host.addEventListener("pointercancel", up, options);
-    this.host.addEventListener("lostpointercapture", up, options);
-  };
   get lookingAround() {
-    return (
-      Math.abs(
-        Math.atan2(Math.sin(this.orbitTarget), Math.cos(this.orbitTarget)),
-      ) > 0.08 || Math.abs(this.tiltTarget) > 0.025
-    );
+    return this.look.turned;
   }
   resetView() {
-    this.orbitTarget =
-      this.orbit - Math.atan2(Math.sin(this.orbit), Math.cos(this.orbit));
-    this.tiltTarget = 0;
-    this.orbitVelocity = 0;
+    this.look.reset();
     if (this.paused) {
-      this.orbit = this.orbitTarget;
-      this.tilt = 0;
       this.updateCamera(0, true);
       this.render();
     }
@@ -689,7 +635,7 @@ export class Simulation {
     this.viewMix = 0;
     this.routeCount = 0;
     this.route.geometry.setDrawRange(0, 0);
-    this.orbitTarget = this.tiltTarget = this.orbitVelocity = 0;
+    this.look.clear();
     this.resetPresentation();
     this.updateCamera(1, true);
   }
@@ -702,13 +648,8 @@ export class Simulation {
   }
   private updateCamera(dt: number, instant = false) {
     const p = this.presentation.position;
-    if (this.dragPointer === undefined && !this.paused) {
-      this.orbitTarget += this.orbitVelocity * dt;
-      this.orbitVelocity *= Math.exp(-dt * 10);
-    }
-    const lookEase = instant ? 1 : 1 - Math.exp(-dt * 14);
-    this.orbit += (this.orbitTarget - this.orbit) * lookEase;
-    this.tilt += (this.tiltTarget - this.tilt) * lookEase;
+    const { look } = this;
+    look.update(dt, this.paused, instant);
     this.surfaceMix +=
       (Number(this.flight.onWater) - this.surfaceMix) *
       (instant ? 1 : 1 - Math.exp(-dt * 0.85));
@@ -716,17 +657,17 @@ export class Simulation {
       this.framing.arrival(p, {
         arrival: this.arrival,
         landmark: this.landmarks.roots[this.arrival.place].position,
-        orbit: this.orbit,
-        tilt: this.tilt,
+        orbit: look.yaw,
+        tilt: look.tilt,
         ease: instant ? 1 : 1 - Math.exp(-dt * 0.8),
       });
       return;
     }
     this.viewMix += (Number(this.map) - this.viewMix) * Math.min(1, dt * 1.8);
     this.framing.follow(p, {
-      heading: this.presentation.heading + this.orbit,
+      heading: this.presentation.heading + look.yaw,
       assisted: this.flight.assisted,
-      tilt: this.tilt,
+      tilt: look.tilt,
       surfaceMix: this.surfaceMix,
       mapMix: this.viewMix,
       rainRunActive: this.rainRun.active,
@@ -734,7 +675,7 @@ export class Simulation {
       height: this.host.clientHeight,
       ease: instant
         ? 1
-        : 1 - Math.exp(-dt * (this.dragPointer !== undefined ? 14 : 5)),
+        : 1 - Math.exp(-dt * (look.dragging ? 14 : 5)),
     });
     (this.scene.fog as T.FogExp2).density = 0.000024 - this.viewMix * 0.00001;
   }
@@ -943,7 +884,7 @@ export class Simulation {
       position: this.flight.position.toArray(),
       heading: this.flight.heading,
       throttle: this.flight.throttle,
-      look: { yaw: this.orbit, dragging: this.dragPointer !== undefined },
+      look: { yaw: this.look.yaw, dragging: this.look.dragging },
       aircraftBounds: this.aircraftBounds(),
       camera: {
         view: this.camera.matrixWorldInverse.toArray(),
