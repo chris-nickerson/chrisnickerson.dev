@@ -194,10 +194,8 @@ for (const action of ["fly-in", "departure", "rain run"] as const)
 
 test("without WebGL the chart and the profile stand in for the flight", async ({
   playwright,
-  browserName,
   baseURL,
 }) => {
-  test.skip(browserName !== "chromium", "--disable-webgl is a Chromium switch");
   const browser = await playwright.chromium.launch({
     args: ["--disable-webgl"],
   });
