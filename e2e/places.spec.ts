@@ -103,7 +103,9 @@ for (const [width, height] of [
       await page.getByRole("button", { name: /Try a rain run/ }).click();
       await expect(page.locator("#rain-brief")).toBeVisible();
       await page.keyboard.press("Escape");
-      await page.getByRole("button", { name: "Go flying", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Go flying", exact: true })
+        .click();
       expect((await stats(page)).assisted).toBe(false);
       expect(errors).toEqual([]);
     });

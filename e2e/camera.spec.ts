@@ -62,7 +62,11 @@ for (const [width, height] of [
         await page.waitForTimeout(500);
         const touch = await touchscreen(page);
         const r = (await page.locator("#joystick").boundingBox())!;
-        const stick = { x: r.x + r.width / 2, y: r.y + r.height / 2 - 30, id: 1 },
+        const stick = {
+            x: r.x + r.width / 2,
+            y: r.y + r.height / 2 - 30,
+            id: 1,
+          },
           look = { x: width * 0.5, y: height * 0.56, id: 2 };
         await touch("touchStart", [stick]);
         await touch("touchStart", [stick, look]);

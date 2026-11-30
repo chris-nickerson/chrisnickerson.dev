@@ -33,7 +33,10 @@
       <div class="loading-screen" aria-hidden="true">
         <template>
           <picture>
-            <source media="(orientation: portrait)" srcset="./images/moonwater-portrait.webp" />
+            <source
+              media="(orientation: portrait)"
+              srcset="./images/moonwater-portrait.webp"
+            />
             <img src="./images/moonwater.webp" fetchpriority="high" alt="" />
           </picture>
         </template>
@@ -90,8 +93,7 @@
             alt=""
           />
           <span
-            ><strong>Chris</strong
-            ><span>Staff engineer at WRITER</span></span
+            ><strong>Chris</strong><span>Staff engineer at WRITER</span></span
           >
         </button>
         <nav aria-label="Main">
@@ -131,7 +133,10 @@
             <span>Go flying</span>
           </button>
         </div>
-        <a class="source-link" href="https://github.com/chris-nickerson/homepage">
+        <a
+          class="source-link"
+          href="https://github.com/chris-nickerson/homepage"
+        >
           <span aria-hidden="true">&lt;/&gt;</span> View source
         </a>
       </section>
@@ -369,16 +374,27 @@
         Flying requires WebGL 2. You can still read all three stories.
       </p>
     </main>
-    <dialog id="hangar" class="sheet hangar-sheet" aria-labelledby="hangar-heading">
+    <dialog
+      id="hangar"
+      class="sheet hangar-sheet"
+      aria-labelledby="hangar-heading"
+    >
       <div class="sheet-tools">
-        <button class="close" aria-label="Close hangar">Close
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./icons.svg#close"></use></svg>
+        <button class="close" aria-label="Close hangar">
+          Close
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <use href="./icons.svg#close"></use>
+          </svg>
         </button>
       </div>
       <div class="sheet-inner">
         <h2 id="hangar-heading">The hangar</h2>
         <p class="hangar-intro">Choose a floatplane for the inlet.</p>
-        <div id="hangar-options" aria-label="Aircraft choices" role="group"></div>
+        <div
+          id="hangar-options"
+          aria-label="Aircraft choices"
+          role="group"
+        ></div>
       </div>
     </dialog>
     <dialog
@@ -526,85 +542,83 @@
         <section>
           <h3>Rewriting the WRITER Agent harness</h3>
           <p>
-            I led the rewrite of the harness behind WRITER Agent. It’s the
-            part of the product that lets the agent carry a task through
-            several steps, like finding information in a set of documents and
-            using it to put together a presentation. As more people on our
-            team began building tools for the agent, I wanted them to be able
-            to add something new with confidence that the workflows customers
-            already depended on would keep working.
+            I led the rewrite of the harness behind WRITER Agent. It’s the part
+            of the product that lets the agent carry a task through several
+            steps, like finding information in a set of documents and using it
+            to put together a presentation. As more people on our team began
+            building tools for the agent, I wanted them to be able to add
+            something new with confidence that the workflows customers already
+            depended on would keep working.
           </p>
         </section>
         <section>
           <h3>Giving people a say in what the agent remembers</h3>
           <p>
-            I led our work on agent memory. If you’ve shown the agent how
-            your team writes a weekly report, it’s handy to have it remember
-            that next Friday. And when your team changes how it works, you
-            can ask the agent to remember the new instructions or forget the
-            old ones.
+            I led our work on agent memory. If you’ve shown the agent how your
+            team writes a weekly report, it’s handy to have it remember that
+            next Friday. And when your team changes how it works, you can ask
+            the agent to remember the new instructions or forget the old ones.
           </p>
         </section>
         <section>
           <h3>Building presentations in WRITER Agent</h3>
           <p>
-            I built the feature that lets you create a PowerPoint
-            presentation with the agent. You can start from scratch or give
-            it a template your team already uses. I cared about that second
-            case because teams put real thought into how they present their
-            work, down to how they lay out a chart or a comparison.
+            I built the feature that lets you create a PowerPoint presentation
+            with the agent. You can start from scratch or give it a template
+            your team already uses. I cared about that second case because teams
+            put real thought into how they present their work, down to how they
+            lay out a chart or a comparison.
           </p>
         </section>
         <section>
           <h3>Alibi Shift</h3>
           <p>
-            Alibi Shift is a deduction game I built for iOS. A theft took
-            place, and you have three snapshots of the evening, ten minutes
-            apart. You know which room the theft happened in. To find out who
-            was there, you piece together where everyone was from sightings
-            and clues about who moved between rooms. The puzzles run offline.
+            Alibi Shift is a deduction game I built for iOS. A theft took place,
+            and you have three snapshots of the evening, ten minutes apart. You
+            know which room the theft happened in. To find out who was there,
+            you piece together where everyone was from sightings and clues about
+            who moved between rooms. The puzzles run offline.
           </p>
           <p>
-            I recently reworked the first lesson. At nine o’clock, Ada is in
-            the study and Beck is in the gallery. There are three people,
-            three rooms, and one person in each room. Where does that leave
-            Cleo? Tap a room and you’ve made your first move on the actual
-            board. That was a much better way to explain the game than asking
-            someone to read the rules up front.
+            I recently reworked the first lesson. At nine o’clock, Ada is in the
+            study and Beck is in the gallery. There are three people, three
+            rooms, and one person in each room. Where does that leave Cleo? Tap
+            a room and you’ve made your first move on the actual board. That was
+            a much better way to explain the game than asking someone to read
+            the rules up front.
           </p>
         </section>
         <section>
           <h3>Anchors</h3>
           <p>
             Anchors is an iOS app for saving places. The part of a
-            recommendation I want to keep is usually what my friend said
-            about the place. In Anchors, if you save a spot from a friend’s
-            list, their advice comes with it. You can add a private note of
-            your own and have it come up when you get there.
+            recommendation I want to keep is usually what my friend said about
+            the place. In Anchors, if you save a spot from a friend’s list,
+            their advice comes with it. You can add a private note of your own
+            and have it come up when you get there.
           </p>
           <p>
             I spent a surprising amount of time on one question the app asks
-            after a visit. “Would you go back?” makes sense after you’ve
-            stayed a while and left. It’s a strange thing for your phone to
-            ask while you’re still there. The app works out visits on the
-            device, and if you come back before it asks, it withdraws the
-            question. What you write down afterward is there the next time
-            you visit.
+            after a visit. “Would you go back?” makes sense after you’ve stayed
+            a while and left. It’s a strange thing for your phone to ask while
+            you’re still there. The app works out visits on the device, and if
+            you come back before it asks, it withdraws the question. What you
+            write down afterward is there the next time you visit.
           </p>
         </section>
         <section>
           <h3>Software Factory</h3>
           <p>
-            I want to be able to hand a coding agent a hard bug and go work
-            on something else. When I come back, I want to see how it
-            reproduced the failure, why it chose that fix, and what happened
-            when it tried the same thing again. Software Factory is where
-            I’m teaching agents to do the engineering I’d want from a teammate.
+            I want to be able to hand a coding agent a hard bug and go work on
+            something else. When I come back, I want to see how it reproduced
+            the failure, why it chose that fix, and what happened when it tried
+            the same thing again. Software Factory is where I’m teaching agents
+            to do the engineering I’d want from a teammate.
           </p>
           <p>
             Take the eclipse that opens this site. My first test checked that
-            the “Go flying” button was enabled during the fade. Factory gave
-            the change to a model that hadn’t written it. The reviewer caught
+            the “Go flying” button was enabled during the fade. Factory gave the
+            change to a model that hadn’t written it. The reviewer caught
             something the test had missed. A button can be enabled while the
             fading artwork still covers it. The test now pauses the fade, clicks
             the button, and checks that you’re piloting the plane.
@@ -618,23 +632,25 @@
             work a second time.
           </p>
           <p>
-            <a href="https://github.com/chris-nickerson/factory">Software Factory on GitHub</a>
+            <a href="https://github.com/chris-nickerson/factory"
+              >Software Factory on GitHub</a
+            >
           </p>
         </section>
         <section>
           <h3>GhostHost</h3>
           <p>
-            Before WRITER, I built a chatbot that small businesses could put
-            on their websites. Each business supplied its own material. For a
+            Before WRITER, I built a chatbot that small businesses could put on
+            their websites. Each business supplied its own material. For a
             restaurant, that might include a menu, opening hours, and details
             about the space. GhostHost looked up the relevant passages in
             Pinecone when a guest asked a question.
           </p>
           <p>
             I liked working on what came after the answer. If you asked where
-            the pub was, GhostHost could put a directions button underneath
-            the address. If you wanted a table, an OpenTable integration let
-            you make a reservation from the chat.
+            the pub was, GhostHost could put a directions button underneath the
+            address. If you wanted a table, an OpenTable integration let you
+            make a reservation from the chat.
           </p>
           <figure>
             <img
@@ -644,7 +660,8 @@
               alt="A guest asks where the pub is. GhostHost replies with its address and a Get Directions button."
             />
             <figcaption>
-              GhostHost is offline now. This screenshot is from the original service.
+              GhostHost is offline now. This screenshot is from the original
+              service.
               <a href="https://ghosthost.ai/learn-more"
                 >More GhostHost screenshots</a
               >.
@@ -679,10 +696,7 @@
         </button>
       </div>
       <div class="sheet-inner">
-
-        <h2 id="about-heading" tabindex="-1">
-          Hi, I’m Chris.
-        </h2>
+        <h2 id="about-heading" tabindex="-1">Hi, I’m Chris.</h2>
         <p class="bio" id="bio"></p>
         <div id="about-personal" class="personal-copy"></div>
         <div class="sheet-footer">
@@ -707,7 +721,6 @@
         </button>
       </div>
       <div class="sheet-inner">
-
         <h2 id="contact-heading">My links</h2>
         <div class="contact-links" id="contact-links"></div>
       </div>

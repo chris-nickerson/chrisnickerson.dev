@@ -30,10 +30,9 @@ test.describe("desktop", () => {
     await expect(
       page.getByRole("heading", { name: "Hi, I’m Chris." }),
     ).toBeVisible();
-    await expect(page.locator("#about-personal")).toHaveText(
-      profile.aboutMe,
-      { useInnerText: true },
-    );
+    await expect(page.locator("#about-personal")).toHaveText(profile.aboutMe, {
+      useInnerText: true,
+    });
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "My links", exact: true }).click();
     await expect(page.locator("#contact-links a")).toHaveCount(
@@ -79,10 +78,10 @@ test.describe("desktop", () => {
       (at) => window.__AFTER_RAIN__!.stats().elapsed > at + 0.4,
       toggledAt,
     );
-    await expect(water, "Space alone does not stop a toggled release").toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    await expect(
+      water,
+      "Space alone does not stop a toggled release",
+    ).toHaveAttribute("aria-pressed", "true");
     await water.click();
     await scene.focus();
     await page.keyboard.down("Space");
@@ -241,9 +240,10 @@ test.describe("phone", () => {
     });
     expect(map.routeVisible).toBe(true);
     expect(map.route.length).toBeGreaterThanOrEqual(5);
-    expect(map.aircraftBottom, "the panel leaves the aircraft in view").toBeLessThan(
-      map.panelTop,
-    );
+    expect(
+      map.aircraftBottom,
+      "the panel leaves the aircraft in view",
+    ).toBeLessThan(map.panelTop);
     for (const [x, y] of map.route) {
       expect(x).toBeGreaterThanOrEqual(0);
       expect(x).toBeLessThanOrEqual(map.width);

@@ -673,9 +673,7 @@ export class Simulation {
       rainRunActive: this.rainRun.active,
       width: this.host.clientWidth,
       height: this.host.clientHeight,
-      ease: instant
-        ? 1
-        : 1 - Math.exp(-dt * (look.dragging ? 14 : 5)),
+      ease: instant ? 1 : 1 - Math.exp(-dt * (look.dragging ? 14 : 5)),
     });
     (this.scene.fog as T.FogExp2).density = 0.000024 - this.viewMix * 0.00001;
   }

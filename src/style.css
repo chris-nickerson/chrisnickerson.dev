@@ -111,14 +111,18 @@ button[hidden],
 .loading-screen[inert] {
   display: block;
   pointer-events: none;
-  animation: eclipse-departure 440ms cubic-bezier(.32, 0, .25, 1) both;
+  animation: eclipse-departure 440ms cubic-bezier(0.32, 0, 0.25, 1) both;
 }
 .flight-ready > .loading-screen[inert] ~ #fallback {
   transition: none;
 }
 @keyframes eclipse-departure {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 .loading-screen img,
 .loading-screen canvas {

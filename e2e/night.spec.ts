@@ -109,7 +109,10 @@ test.describe("night lighting", () => {
     page,
     browserName,
   }) => {
-    test.skip(browserName !== "chromium", "pixel counts are calibrated on Chromium");
+    test.skip(
+      browserName !== "chromium",
+      "pixel counts are calibrated on Chromium",
+    );
     // The page loads the production chunk, then ?fallback leaves the page to a renderer this test drives by hand.
     const [module] = await Promise.all([
       page.waitForRequest(simulationModule),

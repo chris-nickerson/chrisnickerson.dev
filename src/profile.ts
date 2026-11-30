@@ -20,6 +20,9 @@ Taylor and I like to get outside here in California, and we travel together when
       label: "LinkedIn",
       url: "https://www.linkedin.com/in/christopherjnickerson",
     },
-    { label: "View source", url: "https://github.com/chris-nickerson/homepage" },
+    {
+      label: "View source",
+      url: "https://github.com/chris-nickerson/homepage",
+    },
   ],
 };
