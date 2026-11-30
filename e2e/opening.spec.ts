@@ -40,20 +40,17 @@ async function expectInFront(locator: Locator, { pointable = true } = {}) {
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("the page and the atlas still read", async ({ page }) => {
+  test("the static profile and its links still read", async ({ page }) => {
     await page.goto("./");
-    await expect(page.locator(".no-script")).toBeVisible();
+    const fallback = page.locator(".no-script");
+    await expect(fallback).toBeVisible();
     await expect(page.locator("#fallback-note")).toBeVisible();
-    await page
-      .locator(".no-script")
-      .getByRole("link", { name: "relief atlas" })
-      .click();
-    const relief = page.getByRole("img", { name: /oblique relief/i });
-    await relief.evaluate((image: HTMLImageElement) => image.decode());
-    await expect(page.getByRole("slider")).toHaveCount(0);
-    await expect(page.getByRole("button")).toHaveCount(0);
-    await page.getByRole("link", { name: "Back to flight" }).click();
-    await expect(page.locator(".no-script")).toBeVisible();
+    await expect(
+      fallback.getByRole("link", { name: "Writer" }),
+    ).toHaveAttribute("href", "https://writer.com/");
+    await expect(
+      fallback.getByRole("link", { name: "GitHub" }),
+    ).toHaveAttribute("href", "https://github.com/chris-nickerson");
   });
 });
 
