@@ -90,7 +90,7 @@ export function createAirframe(name: string) {
     const p = new T.Vector3(...a),
       q = new T.Vector3(...b),
       d = q.clone().sub(p);
-    const o = mesh(new T.CylinderGeometry(r, r, d.length(), 8), m, 0, 0, 0);
+    const o = mesh(new T.CylinderGeometry(r, r, d.length(), 8), m);
     o.position.copy(p.add(q).multiplyScalar(0.5));
     o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize());
     return o;
