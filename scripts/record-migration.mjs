@@ -115,15 +115,15 @@ try {
       await page.waitForFunction(
         () => window.__AFTER_RAIN__.stats().manualApproach === "memory",
       );
-      await page.keyboard.down("s");
+      await page.keyboard.down("w");
       await page.waitForFunction(
         () => window.__AFTER_RAIN__.stats().position[1] < 20,
       );
       await page.evaluate(() => (window.section = "touchdown"));
-      await page.keyboard.up("s");
-      await page.keyboard.down("w");
-      await page.waitForTimeout(600);
       await page.keyboard.up("w");
+      await page.keyboard.down("s");
+      await page.waitForTimeout(600);
+      await page.keyboard.up("s");
       await page.waitForFunction(() => window.__AFTER_RAIN__.stats().onWater);
       await page.waitForTimeout(2500);
     } else if (mode === "flight") {
@@ -170,16 +170,16 @@ try {
           position: { x: box.width * 0.37, y: box.height / 2 },
         });
       } else await page.keyboard.down("-");
-      await steer("s", 0, 1);
+      await steer("w", 0, -1);
       await until(13.2);
       if (!phone) await page.keyboard.up("-");
       await page.waitForFunction(
         () => window.__AFTER_RAIN__.stats().position[1] < 16,
       );
-      await release("s");
-      await steer("w", 0, -1);
-      await page.waitForTimeout(600);
       await release("w");
+      await steer("s", 0, 1);
+      await page.waitForTimeout(600);
+      await release("s");
       await page.waitForFunction(() => window.__AFTER_RAIN__.stats().onWater);
       console.log(
         "landing",

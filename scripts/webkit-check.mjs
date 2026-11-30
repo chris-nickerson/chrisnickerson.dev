@@ -77,14 +77,14 @@ for (const [width, height] of [
   await page.waitForFunction(
     () => window.__AFTER_RAIN__.stats().manualApproach === "dock",
   );
-  await page.keyboard.down("s");
+  await page.keyboard.down("w");
   await page.waitForFunction(
     () => window.__AFTER_RAIN__.stats().position[1] < 20,
   );
-  await page.keyboard.up("s");
-  await page.keyboard.down("w");
-  await page.waitForTimeout(600);
   await page.keyboard.up("w");
+  await page.keyboard.down("s");
+  await page.waitForTimeout(600);
+  await page.keyboard.up("s");
   await page.waitForFunction(() => window.__AFTER_RAIN__.stats().onWater);
   await page.waitForTimeout(8000);
   await page.mouse.move(width * 0.4, height * 0.53);

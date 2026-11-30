@@ -68,9 +68,9 @@ try {
     await page.keyboard.down(key);
     await until(kind === "head-on" ? 5.35 : kind === "break-away" ? 11 : 8.4);
     await page.keyboard.up(key);
-    if (kind === "slope") await page.keyboard.down("w");
+    if (kind === "slope") await page.keyboard.down("s");
     await until(12);
-    await page.keyboard.up("w");
+    await page.keyboard.up("s");
     if (kind === "break-away") {
       await page.mouse.move(400, 310);
       await page.mouse.down();

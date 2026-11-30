@@ -76,9 +76,8 @@ try {
     }
     await p.evaluate(() => window.__AFTER_RAIN__.practiceLanding("workshop"));
     await p.waitForTimeout(500);
-    // Independent fingers: hold the flight stick while a second finger looks around.
     const r = await p.locator("#joystick").boundingBox(),
-      stick = { x: r.x + r.width / 2, y: r.y + r.height / 2 + 30, id: 1 },
+      stick = { x: r.x + r.width / 2, y: r.y + r.height / 2 - 30, id: 1 },
       look = { x: width * 0.5, y: height * 0.56, id: 2 };
     await cd.send("Input.dispatchTouchEvent", {
       type: "touchStart",
@@ -102,7 +101,6 @@ try {
       (await p.evaluate(() => window.__AFTER_RAIN__.stats())).look.dragging,
     ).toBe(false);
     await p.locator("#reset-view").click();
-    // Land using the actual touch stick, then flare.
     await cd.send("Input.dispatchTouchEvent", {
       type: "touchStart",
       touchPoints: [stick],
@@ -114,7 +112,7 @@ try {
     );
     await cd.send("Input.dispatchTouchEvent", {
       type: "touchMove",
-      touchPoints: [{ ...stick, y: r.y + r.height / 2 - 25 }],
+      touchPoints: [{ ...stick, y: r.y + r.height / 2 + 25 }],
     });
     await p.waitForTimeout(600);
     await cd.send("Input.dispatchTouchEvent", {
