@@ -62,7 +62,10 @@ test.describe("desktop", () => {
       .getByRole("button", { name: "Land at the field station", exact: true })
       .click();
     await page.waitForFunction(
-      () => window.__AFTER_RAIN__!.stats().arrival?.stage === "water",
+      () => {
+        const arrival = window.__AFTER_RAIN__!.stats().arrival;
+        return arrival?.place === "memory" && arrival.stage === "water";
+      },
       null,
       { timeout: 45_000 },
     );

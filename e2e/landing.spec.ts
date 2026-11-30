@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { collectErrors, ready, stats } from "./support";
+import { collectErrors, expectAircraftInFrame, ready, stats } from "./support";
 
 /** Do two page regions overlap? */
 async function overlap(page: Page, a: string, b: string) {
@@ -71,8 +71,7 @@ for (const [width, height] of [
       expect(afloat.arrival).toBe(null);
       expect(afloat.position[1]).toBeLessThan(8);
       expect(Math.abs(afloat.look.yaw)).toBeGreaterThan(0.3);
-      expect(Math.abs(afloat.aircraftBounds.right)).toBeLessThan(0.95);
-      expect(Math.abs(afloat.aircraftBounds.left)).toBeLessThan(0.95);
+      expectAircraftInFrame(afloat);
 
       await page.locator("#takeoff").click();
       await page.waitForFunction(
