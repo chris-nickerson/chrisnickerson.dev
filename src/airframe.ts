@@ -572,7 +572,7 @@ export function createAirframe(name: string) {
           dt,
         );
     }
-    return { root, propeller: propellers[0], update };
+    return { root, update };
   }
   return {
     root,

@@ -200,14 +200,12 @@ const color = `
 `;
 
 const normal = `
-#ifndef ALPINE_GEOMETRIC_NORMALS
   vec2 microSlope = surfaceSlope(vWorldPos.xz*.045+vWorldPos.y*.012, 5)*1.75
                   + surfaceSlope(vWorldPos.xz*.21, 1)*.35;
   float sampleWidth = max(length(dFdx(vWorldPos)), length(dFdy(vWorldPos)));
   microSlope += rockCoverage * (1.-smoothstep(4.,16.,sampleWidth)) *
                 vec2(dFdx(rockRelief), dFdy(rockRelief));
   normal = slopeNormal(normal, -vViewPosition, microSlope);
-#endif
 `;
 
 export type AlpineUniforms = Record<
