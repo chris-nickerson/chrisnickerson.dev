@@ -10,7 +10,7 @@ import {
 
 const stories = [
   ["memory", "A little about me."],
-  ["workshop", "Things I’ve built."],
+  ["workshop", "A few things I’ve built."],
   ["dock", "Away from the keyboard."],
 ] as const;
 

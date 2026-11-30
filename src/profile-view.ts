@@ -18,7 +18,7 @@ export const placeContent: Record<
   },
   workshop: {
     title: "The workshop",
-    subtitle: "Things I’ve built",
+    subtitle: "A few things I’ve built",
     copy: "Some of what I’ve built at Writer and on my own time.",
     action: "Explore my work",
   },
