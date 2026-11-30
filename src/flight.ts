@@ -78,13 +78,7 @@ export class Flight {
   }
   step(dt: number, input: FlightInput) {
     this.elapsed += dt;
-    if (this.valley) this.sampleWind();
-    else
-      this.wind.set(
-        Math.sin(this.elapsed * 0.071) * 2.2,
-        Math.sin(this.elapsed * 0.19) * 0.45,
-        Math.cos(this.elapsed * 0.09) * 1.3,
-      );
+    this.sampleWind();
     this.throttle = clamp(this.throttle + input.throttle * dt * 0.23, 0, 1);
     if (this.onWater) {
       this.stepWater(dt, input);
