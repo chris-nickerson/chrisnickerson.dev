@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { isAircraftId } from "../src/fleet";
+import { profile } from "../src/profile";
 import { places } from "../src/places";
 
 // The page, the TypeScript, and the browser tests refer to one another by
@@ -115,4 +116,10 @@ test("atlas pins project the three flight berths onto the baked relief plate", (
       id,
     );
   }
+});
+
+test("every profile link is an HTTPS address", () => {
+  // The page lists profile.links as written, so an insecure or relative address would ship.
+  for (const { label, url } of profile.links)
+    assert.equal(new URL(url).protocol, "https:", label);
 });

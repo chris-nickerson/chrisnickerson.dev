@@ -2,7 +2,7 @@
 import { writeFile } from "node:fs/promises";
 import { chromium } from "@playwright/test";
 import { createServer } from "vite";
-import type { AircraftId } from "../src/fleet";
+import { fleet, type AircraftId } from "../src/fleet";
 
 const server = await createServer({ server: { host: "127.0.0.1", port: 0 } });
 const browser = await chromium.launch({ channel: "chromium" });
@@ -15,7 +15,7 @@ try {
     route.fulfill({ contentType: "text/html", body: "<!doctype html>" }),
   );
   await page.goto(`${base}hangar`);
-  for (const id of ["survey", "alder", "marlin"] satisfies AircraftId[]) {
+  for (const id of Object.keys(fleet) as AircraftId[]) {
     const dataURL = await page.evaluate(async (id) => {
       const scene = "/scripts/hangar-scene.ts";
       const { renderPreview } = (await import(
