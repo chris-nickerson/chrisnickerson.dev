@@ -40,14 +40,15 @@ export function renderParagraphs(host: HTMLElement, value: string) {
   }
 }
 function renderLinks(host: HTMLElement) {
+  const icon = document.querySelector<HTMLTemplateElement>(
+    "#outbound-link-icon",
+  )!;
   host.replaceChildren();
   for (const { label, url } of profile.links) {
     const row = document.createElement("a");
     const title = document.createElement("span");
     title.textContent = label;
-    const detail = document.createElement("small");
-    detail.textContent = "Open";
-    row.append(title, detail);
+    row.append(title, icon.content.cloneNode(true));
     row.href = url;
     row.target = "_blank";
     row.rel = "noopener noreferrer";
