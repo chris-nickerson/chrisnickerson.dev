@@ -820,7 +820,6 @@ export class Simulation {
       right: Math.max(...points.map((p) => p.x)),
       top: Math.max(...points.map((p) => p.y)),
       bottom: Math.min(...points.map((p) => p.y)),
-      depth: Math.max(...points.map((p) => p.z)),
     };
   }
   soundPosition() {
