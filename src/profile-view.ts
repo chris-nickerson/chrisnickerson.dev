@@ -30,7 +30,8 @@ export const placeContent: Record<
   },
 };
 
-function renderParagraphs(host: HTMLElement, value: string) {
+/** One paragraph per blank-line-separated block, as plain text: markup in the profile shows literally. */
+export function renderParagraphs(host: HTMLElement, value: string) {
   host.replaceChildren();
   for (const text of value.trim().split(/\n\s*\n/)) {
     const p = document.createElement("p");

@@ -87,6 +87,8 @@ for (const [width, height, place] of [
         .poll(async () => (await stats(page)).position[1])
         .toBeGreaterThan(15);
       expect((await stats(page)).manualApproach).toBe(null);
+      await expect(page.locator("#pilot-power")).toBeVisible();
+      await expect(page.locator(".instruments")).toBeVisible();
       expect(
         await overlap(page, "#pilot-power", ".instruments"),
         "the power slider clears the instruments",
