@@ -10,11 +10,18 @@ function sample(page: Page, png: Buffer, points: (Point & { r: number })[]) {
       const image = new Image();
       image.src = `data:image/png;base64,${data}`;
       await image.decode();
-      const g = new OffscreenCanvas(image.width, image.height).getContext("2d")!;
+      const g = new OffscreenCanvas(image.width, image.height).getContext(
+        "2d",
+      )!;
       g.drawImage(image, 0, 0);
       return points.map(({ x, y, r }) => {
         const size = 2 * r + 1;
-        const d = g.getImageData(Math.round(x) - r, Math.round(y) - r, size, size);
+        const d = g.getImageData(
+          Math.round(x) - r,
+          Math.round(y) - r,
+          size,
+          size,
+        );
         const mean = [0, 0, 0];
         for (let i = 0; i < d.data.length; i += 4)
           for (let c = 0; c < 3; c++) mean[c] += d.data[i + c] / (size * size);
@@ -86,9 +93,10 @@ test("the primary bow and its reflection show in spectral order", async ({
     warmth(red) - warmth(band),
     "red at 42° stands out from Alexander's band",
   ).toBeGreaterThan(8);
-  expect(warmth(red) - warmth(violet), "violet lies inside red").toBeGreaterThan(
-    12,
-  );
+  expect(
+    warmth(red) - warmth(violet),
+    "violet lies inside red",
+  ).toBeGreaterThan(12);
   expect(
     warmth(inside) - warmth(violet),
     "violet is bluer than the paler sky 2° inside it",
@@ -97,7 +105,9 @@ test("the primary bow and its reflection show in spectral order", async ({
     warmth(reflectedRed) - warmth(reflectedViolet),
     "the water mirrors the bow, red outside violet",
   ).toBeGreaterThan(0.5);
-  expect(sum(reflectedRed), "the water reflects the red edge").toBeGreaterThan(6);
+  expect(sum(reflectedRed), "the water reflects the red edge").toBeGreaterThan(
+    6,
+  );
   expect(
     sum(reflectedViolet),
     "the water reflects the violet edge",

@@ -108,7 +108,9 @@ test("the relief atlas relights, inspects each berth and restores its light", as
   // A browser restoring the page from history can set the slider without an input event.
   await light.evaluate((input: HTMLInputElement) => {
     input.value = "100";
-    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    window.dispatchEvent(
+      new PageTransitionEvent("pageshow", { persisted: true }),
+    );
   });
   await expect(light).toHaveAttribute("aria-valuetext", "East");
   await expect(page.locator("img.east")).toHaveCSS("opacity", "1");

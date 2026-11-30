@@ -21,9 +21,11 @@ test("a context lost during startup leaves the chart and the profile", async ({
       type: string,
       ...options: unknown[]
     ) {
-      const gl = getContext.call(this, type as "webgl2", ...options) as
-        | WebGL2RenderingContext
-        | null;
+      const gl = getContext.call(
+        this,
+        type as "webgl2",
+        ...options,
+      ) as WebGL2RenderingContext | null;
       if (type === "webgl2") {
         this.addEventListener("webglcontextlost", () =>
           Object.assign(window, {
@@ -151,7 +153,9 @@ for (const action of ["fly-in", "departure", "rain run"] as const)
       await page.locator("#rain-invitation").click();
       trigger = page.locator("#start-run");
     } else {
-      await page.getByRole("button", { name: "Meet Chris", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Meet Chris", exact: true })
+        .click();
       trigger = page.locator('[data-visit="dock"]');
       if (action === "departure") {
         await trigger.click();
@@ -190,9 +194,13 @@ test("without WebGL the chart and the profile stand in for the flight", async ({
   baseURL,
 }) => {
   test.skip(browserName !== "chromium", "--disable-webgl is a Chromium switch");
-  const browser = await playwright.chromium.launch({ args: ["--disable-webgl"] });
+  const browser = await playwright.chromium.launch({
+    args: ["--disable-webgl"],
+  });
   try {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+    });
     await page.goto(baseURL!);
     await expect(page.locator("#fallback-note")).toBeVisible();
     await expect(page.locator("#fallback")).toBeVisible();

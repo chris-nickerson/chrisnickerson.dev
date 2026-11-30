@@ -1,12 +1,15 @@
-name: Portfolio checks
+name: Checks
 
-on: pull_request
+on:
+  pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-  verify:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -17,5 +20,7 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
+      - run: npm run format:check
       - run: npm test
+      # Type-checks the site, tests and browser tests, then builds dist/.
       - run: npm run build

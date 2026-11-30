@@ -50,11 +50,22 @@ async function differenceFromApproved(
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(current, 0, 0, 32, 24);
       const actual = ctx.getImageData(0, 0, 32, 24).data;
-      ctx.drawImage(reference, left, 0, tileWidth, reference.height, 0, 0, 32, 24);
+      ctx.drawImage(
+        reference,
+        left,
+        0,
+        tileWidth,
+        reference.height,
+        0,
+        0,
+        32,
+        24,
+      );
       const expected = ctx.getImageData(0, 0, 32, 24).data;
       let delta = 0;
       for (let i = 0; i < expected.length; i += 4)
-        for (let c = 0; c < 3; c++) delta += Math.abs(actual[i + c] - expected[i + c]);
+        for (let c = 0; c < 3; c++)
+          delta += Math.abs(actual[i + c] - expected[i + c]);
       return delta / (32 * 24 * 3);
     },
     {
@@ -120,7 +131,10 @@ views.forEach(([seed, width, moment], i) => {
       await ready(page);
       await page.waitForFunction(() => window.__AFTER_RAIN__!.stats().skyReady);
       expect((await stats(page)).seed).toBe(seed);
-      const launch = page.getByRole("button", { name: "Go flying", exact: true });
+      const launch = page.getByRole("button", {
+        name: "Go flying",
+        exact: true,
+      });
       if (moment !== "home") {
         // Fly a third of a second on a fixed clock, so the frame is the same on every run.
         await page.clock.pauseAt(new Date("2025-01-01T01:00:00Z"));
@@ -128,7 +142,8 @@ views.forEach(([seed, width, moment], i) => {
           await page.evaluate(() =>
             window.__AFTER_RAIN__!.practiceLanding("dock"),
           );
-        else await launch.evaluate((button: HTMLButtonElement) => button.click());
+        else
+          await launch.evaluate((button: HTMLButtonElement) => button.click());
         await page.clock.runFor(368);
         await page.evaluate(() => document.getElementById("pause")!.click());
         const state = await stats(page);

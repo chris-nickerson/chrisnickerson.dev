@@ -48,7 +48,9 @@ test.describe("desktop", () => {
       await waitFor(page, "complete");
       await page.keyboard.up("Space");
       if (grove < 2) {
-        await page.getByRole("button", { name: "Next grove", exact: true }).click();
+        await page
+          .getByRole("button", { name: "Next grove", exact: true })
+          .click();
         await page.waitForFunction(
           (next) => window.__AFTER_RAIN__!.stats().rainRun?.index === next,
           grove + 1,

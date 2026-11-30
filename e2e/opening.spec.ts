@@ -17,7 +17,11 @@ async function expectInFront(locator: Locator, { pointable = true } = {}) {
         locator.evaluate((element, pointable) => {
           const { x, y, width, height } = element.getBoundingClientRect();
           let opacity = 1;
-          for (let node: Element | null = element; node; node = node.parentElement)
+          for (
+            let node: Element | null = element;
+            node;
+            node = node.parentElement
+          )
             opacity *= Number(getComputedStyle(node).opacity);
           const onTop = element.contains(
             document.elementFromPoint(x + width / 2, y + height / 2),
@@ -140,13 +144,13 @@ test.describe("while the renderer downloads", () => {
       await expect.poll(pixels).not.toBe(blank);
       const initial = await pixels();
       await page.clock.runFor(240);
-      await expect.poll(pixels, { message: "the ripples move" }).not.toBe(
-        initial,
-      );
+      await expect
+        .poll(pixels, { message: "the ripples move" })
+        .not.toBe(initial);
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await expect.poll(pixels, { message: "reduced motion is still" }).toBe(
-        blank,
-      );
+      await expect
+        .poll(pixels, { message: "reduced motion is still" })
+        .toBe(blank);
       await expect(loading).toBeVisible();
 
       await page.clock.fastForward(8000);
@@ -237,7 +241,9 @@ test.describe("with motion", () => {
     await page.goto("./");
     await expect
       .poll(() =>
-        page.evaluate(() => (window as { eclipseReveal?: object }).eclipseReveal),
+        page.evaluate(
+          () => (window as { eclipseReveal?: object }).eclipseReveal,
+        ),
       )
       .toEqual({ inert: true, live: true, chart: "hidden" });
     await page.locator("#fly").click();
@@ -276,9 +282,9 @@ test.describe("with reduced motion", () => {
     await page.goto("./");
     await ready(page);
     await expect(page.locator(loadingScreen)).toBeHidden();
-    expect(
-      await page.evaluate(() => "attemptedDissolve" in window),
-    ).toBe(false);
+    expect(await page.evaluate(() => "attemptedDissolve" in window)).toBe(
+      false,
+    );
   });
 });
 
