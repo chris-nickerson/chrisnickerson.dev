@@ -22,7 +22,8 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      // Full Chromium in headless mode renders on the GPU; the default headless shell falls back to software.
+      // Full Chromium in headless mode can use the GPU; the default headless shell always renders in software.
+      // frames.spec.ts fails if Chromium falls back to a software renderer.
       use: { browserName: "chromium", channel: "chromium" },
     },
     {

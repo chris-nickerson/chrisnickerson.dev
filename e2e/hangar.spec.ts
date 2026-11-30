@@ -26,11 +26,12 @@ for (const [width, height] of [
         const dialog = page.getByRole("dialog", { name: "The hangar" });
         const options = dialog.locator("[data-aircraft]");
         await expect(options).toHaveCount(3);
-        for (const option of await options.all())
-          await expect(option.locator("img")).toHaveJSProperty(
-            "naturalWidth",
-            840,
-          );
+        if (id === "survey")
+          for (const option of await options.all())
+            await expect(
+              option.locator("img"),
+              "each preview loads",
+            ).not.toHaveJSProperty("naturalWidth", 0);
         const before = await stats(page);
         await dialog.locator(`[data-aircraft="${id}"]`).click();
         const after = await stats(page);

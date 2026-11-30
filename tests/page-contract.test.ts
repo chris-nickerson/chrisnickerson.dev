@@ -52,8 +52,8 @@ test("browser tests select elements and simulation members that exist", () => {
   const atlas = read("atlas/index.html");
   let checked = 0;
   for (const { name, text } of browserTests) {
-    // The atlas spec selects on the atlas page; every other spec on the flight page.
-    const html = name.endsWith("atlas.spec.ts") ? atlas : page;
+    // A spec can move between the flight page and the atlas; Playwright reports a selector used on the wrong one.
+    const html = page + atlas;
     const htmlIds = new Set(all(html, /\sid="([^"]+)"/g));
     for (const id of all(text, /["'`\s,(]#([a-z][\w-]*)/g)) {
       if (/^[0-9a-f]{3,8}$/.test(id)) continue;

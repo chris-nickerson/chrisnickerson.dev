@@ -4,7 +4,7 @@ The source of [chrisnickerson.dev](https://chrisnickerson.dev), Chris Nickerson'
 
 ![The inlet at the opening of the page](docs/inlet.webp)
 
-The terrain, aircraft, swans, buildings, trees, weather, rainbow and sound are generated in the browser with [three.js](https://threejs.org). The [design notes](docs/design.md) explain the main decisions.
+The terrain, aircraft, swans, buildings, trees, weather and rainbow are generated in the browser with [three.js](https://threejs.org), and the sound with the Web Audio API. The [design notes](docs/design.md) explain the main decisions.
 
 ## Run it
 
