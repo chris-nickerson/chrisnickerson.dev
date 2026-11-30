@@ -1,5 +1,5 @@
 import * as T from "three";
-import { createAirframe } from "./airframe";
+import { createAirframe, surface } from "./airframe";
 import { buildMonoplane } from "./monoplanes";
 import { fleet, type AircraftId } from "./fleet";
 
@@ -60,11 +60,7 @@ export function createAircraft(id: AircraftId) {
       if (y > 0.4 && (x / 0.6) ** 2 + ((z - 0.96) / 1.07) ** 2 < 1) continue;
       bodyIndex.push(a, b, a + 1, b, b + 1, a + 1);
     }
-  const bodyGeo = new T.BufferGeometry();
-  bodyGeo.setAttribute("position", new T.Float32BufferAttribute(bodyPos, 3));
-  bodyGeo.setAttribute("uv", new T.Float32BufferAttribute(bodyUV, 2));
-  bodyGeo.setIndex(bodyIndex);
-  bodyGeo.computeVertexNormals();
+  const bodyGeo = surface(bodyPos, bodyUV, bodyIndex);
   const bodyPaint = enamel.clone();
   bodyPaint.onBeforeCompile = (shader) => {
     shader.vertexShader = "varying vec2 vHull;\n" + shader.vertexShader;
@@ -206,8 +202,7 @@ export function createAircraft(id: AircraftId) {
   const elevator = new T.Group();
   elevator.position.set(0, 0.19, 5.62);
   root.add(elevator);
-  const ev = ellipsoid(0, 0, 0.25, 3.1, 0.065, 0.39, cream, elevator);
-  ev.name = "Elevator";
+  ellipsoid(0, 0, 0.25, 3.1, 0.065, 0.39, cream, elevator);
   const rudder = new T.Group();
   rudder.position.set(0, 0.55, 5.85);
   root.add(rudder);
@@ -252,20 +247,12 @@ export function createAircraft(id: AircraftId) {
       b = ((i + 1) % cockpitPoints.length) * 2;
     liningIndices.push(a, b, a + 1, b, b + 1, a + 1);
   });
-  const lining = new T.BufferGeometry();
-  lining.setAttribute(
-    "position",
-    new T.Float32BufferAttribute(liningPositions, 3),
+  // The lining is untextured, but every part merged into one mesh needs uv coordinates.
+  const lining = surface(
+    liningPositions,
+    new Float32Array((liningPositions.length / 3) * 2),
+    liningIndices,
   );
-  lining.setAttribute(
-    "uv",
-    new T.Float32BufferAttribute(
-      new Float32Array((liningPositions.length / 3) * 2),
-      2,
-    ),
-  );
-  lining.setIndex(liningIndices);
-  lining.computeVertexNormals();
   mesh(lining, black);
   const tub = mesh(
     new T.SphereGeometry(1, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
@@ -394,12 +381,7 @@ export function createAircraft(id: AircraftId) {
         b = a + 9;
       screenIdx.push(a, b, a + 1, b, b + 1, a + 1);
     }
-  const sg = new T.BufferGeometry();
-  sg.setAttribute("position", new T.Float32BufferAttribute(screenPos, 3));
-  sg.setAttribute("uv", new T.Float32BufferAttribute(screenUV, 2));
-  sg.setIndex(screenIdx);
-  sg.computeVertexNormals();
-  const windscreen = mesh(sg, glass);
+  const windscreen = mesh(surface(screenPos, screenUV, screenIdx), glass);
   windscreen.castShadow = false;
   tube(top, 0.019, metal);
   tube(base, 0.024, metal);

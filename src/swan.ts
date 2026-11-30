@@ -266,8 +266,6 @@ export class SwanFlock {
     this.mesh = new T.InstancedMesh(geometry, plumage, count);
     this.mesh.name = "Trumpeter swans";
     this.mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-    this.mesh.frustumCulled = false;
-    this.transform.rotation.order = "YXZ";
     for (let i = 0; i < count; i++) this.mesh.setColorAt(i, this.color);
   }
   setBird(
@@ -279,8 +277,8 @@ export class SwanFlock {
     phase: number,
     amplitude: number,
     folded: number,
-    size = 1,
-    juvenile = 0,
+    size: number,
+    juvenile: number,
   ) {
     this.transform.position.copy(position);
     this.transform.rotation.set(pitch, -heading, bank, "YXZ");

@@ -2,6 +2,20 @@ import * as T from "three";
 import { slopeNormalGLSL } from "./shaders";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
+/** Smooth-shaded geometry from flat position and texture-coordinate arrays. */
+export function surface(
+  position: ArrayLike<number>,
+  uv: ArrayLike<number>,
+  index: number[],
+) {
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(position, 3));
+  g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  return g;
+}
+
 export function createAirframe(name: string) {
   const root = new T.Group();
   root.name = name;
@@ -72,24 +86,11 @@ export function createAirframe(name: string) {
     parent.add(o);
     return o;
   }
-  function rod(
-    a: number[],
-    b: number[],
-    r = 0.035,
-    m: T.Material = metal,
-    parent: T.Object3D = root,
-  ) {
+  function rod(a: number[], b: number[], r: number, m: T.Material) {
     const p = new T.Vector3(...a),
       q = new T.Vector3(...b),
       d = q.clone().sub(p);
-    const o = mesh(
-      new T.CylinderGeometry(r, r, d.length(), 8),
-      m,
-      0,
-      0,
-      0,
-      parent,
-    );
+    const o = mesh(new T.CylinderGeometry(r, r, d.length(), 8), m, 0, 0, 0);
     o.position.copy(p.add(q).multiplyScalar(0.5));
     o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize());
     return o;
@@ -99,7 +100,6 @@ export function createAirframe(name: string) {
     radius: number,
     m: T.Material,
     closed = false,
-    parent: T.Object3D = root,
   ) {
     return mesh(
       new T.TubeGeometry(
@@ -110,10 +110,6 @@ export function createAirframe(name: string) {
         closed,
       ),
       m,
-      0,
-      0,
-      0,
-      parent,
     );
   }
   function ellipsoid(
@@ -262,11 +258,7 @@ export function createAirframe(name: string) {
         if (i === 0) idx.push(a, a + j + 1, a + j);
         else idx.push(a, a + j, a + j + 1);
       }
-    const g = new T.BufferGeometry();
-    g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
-    g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
-    g.setIndex(idx);
-    g.computeVertexNormals();
+    const g = surface(pos, uv, idx);
     for (const control of controls) {
       // Both sides of the hinge are closed; the moving skin uses the exact airfoil samples.
       for (let i = control.start; i < control.end; i++) {
@@ -292,12 +284,7 @@ export function createAirframe(name: string) {
       );
       group.userData.side = control.side;
       root.add(group);
-      const panel = new T.BufferGeometry();
-      panel.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
-      panel.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
-      panel.setAttribute("normal", g.getAttribute("normal").clone());
-      panel.setIndex(control.indices);
-      panel.computeVertexNormals();
+      const panel = surface(pos, uv, control.indices);
       panel.translate(
         -group.position.x,
         -group.position.y,
@@ -386,12 +373,7 @@ export function createAirframe(name: string) {
             b = j * 8 + ((k + 1) % 8);
           idx.push(a, a + 8, b, b, a + 8, b + 8);
         }
-      const g = new T.BufferGeometry();
-      g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
-      g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
-      g.setIndex(idx);
-      g.computeVertexNormals();
-      mesh(g, floatMetal);
+      mesh(surface(pos, uv, idx), floatMetal);
       const edge = sections.map(
         ([z, w, lift]) =>
           new T.Vector3(side * 2.15 + w * 0.85, -2.77 + lift * 0.4, z),
@@ -513,7 +495,7 @@ export function createAirframe(name: string) {
     // height where WaterRelease starts its drops.
     rod([-5, -0.8, 1], [5, -0.8, 1], 0.055, metal);
     for (let x = -5; x <= 5; x++) rod([x, -0.8, 1], [x, -1.1, 1], 0.055, brass);
-    // Stationary hardware is baked into one mesh per material, including all fasteners.
+    // Stationary hardware is baked into one mesh per material.
     const batches = new Map<T.Material, T.BufferGeometry[]>();
     for (const child of [...root.children]) {
       if (!(child instanceof T.Mesh)) continue;
@@ -589,7 +571,6 @@ export function createAirframe(name: string) {
     cream,
     petrol,
     metal,
-    brass,
     black,
     leather,
     wood,

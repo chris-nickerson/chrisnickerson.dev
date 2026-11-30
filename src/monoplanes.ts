@@ -1,5 +1,5 @@
 import * as T from "three";
-import type { Airframe } from "./airframe";
+import { surface, type Airframe } from "./airframe";
 
 type Point = [number, number, number];
 type Station = [
@@ -11,7 +11,6 @@ type Station = [
 
 /** A loft through transverse body stations. The paint coordinates follow the skin. */
 function hullGeometry(stations: Station[], fullness: number) {
-  const skin = new T.BufferGeometry();
   const positions: number[] = [],
     uv: number[] = [],
     indices: number[] = [];
@@ -44,11 +43,7 @@ function hullGeometry(stations: Station[], fullness: number) {
       }
     }
   }
-  skin.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
-  skin.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
-  skin.setIndex(indices);
-  skin.computeVertexNormals();
-  return skin;
+  return surface(positions, uv, indices);
 }
 
 function paintBands(
@@ -101,6 +96,7 @@ export function buildMonoplane(a: Airframe, id: "alder" | "marlin") {
   });
   const cockpitFrame = cream.clone();
   cockpitFrame.side = T.DoubleSide;
+  // Opaque smoked glass keeps the cabin reflections legible at chase-camera distance.
   const glazing = new T.MeshPhysicalMaterial({
     color: 0x25454d,
     metalness: 0.28,
@@ -108,17 +104,11 @@ export function buildMonoplane(a: Airframe, id: "alder" | "marlin") {
     clearcoat: 1,
     side: T.DoubleSide,
   });
-  // Opaque smoked glass keeps the cabin reflections legible at chase-camera distance.
   function panel(points: Point[], material: T.Material) {
-    const g = new T.BufferGeometry();
-    g.setAttribute("position", new T.Float32BufferAttribute(points.flat(), 3));
-    g.setAttribute(
-      "uv",
-      new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2),
+    mesh(
+      surface(points.flat(), [0, 0, 1, 0, 1, 1, 0, 1], [0, 1, 2, 0, 2, 3]),
+      material,
     );
-    g.setIndex([0, 1, 2, 0, 2, 3]);
-    g.computeVertexNormals();
-    mesh(g, material);
   }
   const stations: Station[] = twin
     ? [
