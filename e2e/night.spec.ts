@@ -123,7 +123,7 @@ test.describe("night lighting", () => {
       host.style.cssText = "position:fixed;inset:0";
       document.body.append(host);
       // The probe reaches past the public API to stop the loop and aim the camera.
-      const sim = await Simulation.create(host, true);
+      const sim = await Simulation.create(host, true, "survey");
       cancelAnimationFrame(sim.frame);
       while (!sim.stats().skyReady)
         await new Promise((resolve) => setTimeout(resolve, 50));

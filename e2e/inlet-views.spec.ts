@@ -119,7 +119,7 @@ views.forEach(([seed, width, moment], i) => {
       await page.goto(`./?seed=${seed}`, { waitUntil: "networkidle" });
       await ready(page);
       await page.waitForFunction(() => window.__AFTER_RAIN__!.stats().skyReady);
-      expect((await stats(page)).migration.seed).toBe(seed);
+      expect((await stats(page)).seed).toBe(seed);
       const launch = page.getByRole("button", { name: "Go flying", exact: true });
       if (moment !== "home") {
         // Fly a third of a second on a fixed clock, so the frame is the same on every run.

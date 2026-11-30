@@ -25,7 +25,6 @@ export function createRivers(scene: T.Scene) {
  #include <colorspace_fragment>
  }`,
   });
-  const ends: T.Vector3[] = [];
   for (const [sx, sz] of sources) {
     const path: T.Vector3[] = [];
     let x = sx,
@@ -84,13 +83,11 @@ export function createRivers(scene: T.Scene) {
     geometry.setIndex(indices);
     const mesh = new T.Mesh(geometry, material);
     scene.add(mesh);
-    ends.push(path[path.length - 1]);
   }
   return {
     update: (time: number, moisture: number) => {
       material.uniforms.uTime.value = time;
       material.uniforms.uFlow.value = clamp(moisture / 5000, 0, 1);
     },
-    count: ends.length,
   };
 }

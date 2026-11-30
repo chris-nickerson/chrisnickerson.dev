@@ -73,6 +73,5 @@ export class Arrival {
     }
     f.speed = f.velocity.length();
     f.quaternion.setFromEuler(new T.Euler(f.pitch, 0, 0, "YXZ"));
-    f.distance += f.speed * dt;
   }
 }

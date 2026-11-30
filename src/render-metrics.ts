@@ -4,9 +4,7 @@ export class RenderMetrics {
   private ext: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null;
   private pending: WebGLQuery[] = [];
   private active?: WebGLQuery;
-  private cpuStart = 0;
-  private cpu: number[] = [];
-  private gpu: number[] = [];
+  private samples: number[] = [];
   constructor(gl: WebGL2RenderingContext) {
     this.gl = gl;
     this.ext = gl.getExtension("EXT_disjoint_timer_query_webgl2");
@@ -14,52 +12,41 @@ export class RenderMetrics {
   begin() {
     const gl = this.gl,
       ext = this.ext;
-    if (ext) {
-      const disjoint = gl.getParameter(ext.GPU_DISJOINT_EXT);
-      while (this.pending.length) {
-        const q = this.pending[0];
-        if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) break;
-        this.pending.shift();
-        if (!disjoint)
-          this.record(this.gpu, gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6);
-        gl.deleteQuery(q);
+    if (!ext) return;
+    const disjoint = gl.getParameter(ext.GPU_DISJOINT_EXT);
+    while (this.pending.length) {
+      const q = this.pending[0];
+      if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) break;
+      this.pending.shift();
+      if (!disjoint) {
+        this.samples.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6);
+        if (this.samples.length > 180) this.samples.shift();
       }
-      if (disjoint) {
-        this.pending.forEach((q) => gl.deleteQuery(q));
-        this.pending.length = 0;
-      }
-      if (this.pending.length < 6) {
-        this.active = gl.createQuery() ?? undefined;
-        if (this.active) gl.beginQuery(ext.TIME_ELAPSED_EXT, this.active);
-      }
+      gl.deleteQuery(q);
     }
-    this.cpuStart = performance.now();
+    if (disjoint) {
+      this.pending.forEach((q) => gl.deleteQuery(q));
+      this.pending.length = 0;
+    }
+    if (this.pending.length < 6) {
+      this.active = gl.createQuery() ?? undefined;
+      if (this.active) gl.beginQuery(ext.TIME_ELAPSED_EXT, this.active);
+    }
   }
   end() {
-    this.record(this.cpu, performance.now() - this.cpuStart);
     if (this.active && this.ext) {
       this.gl.endQuery(this.ext.TIME_ELAPSED_EXT);
       this.pending.push(this.active);
       this.active = undefined;
     }
   }
-  private record(samples: number[], value: number) {
-    samples.push(value);
-    if (samples.length > 180) samples.shift();
-  }
-  stats() {
-    const summary = (samples: number[]) => {
-      if (!samples.length) return null;
-      const sorted = [...samples].sort((a, b) => a - b);
-      return {
-        medianMs: sorted[Math.floor(sorted.length * 0.5)],
-        p95Ms: sorted[Math.floor(sorted.length * 0.95)],
-      };
-    };
+  /** Median and 95th-percentile GPU time of recent frames, or null where the browser has no timer queries. */
+  gpu() {
+    if (!this.samples.length) return null;
+    const sorted = [...this.samples].sort((a, b) => a - b);
     return {
-      cpuSubmit: summary(this.cpu),
-      gpu: summary(this.gpu),
-      gpuTimerAvailable: !!this.ext,
+      medianMs: sorted[Math.floor(sorted.length * 0.5)],
+      p95Ms: sorted[Math.floor(sorted.length * 0.95)],
     };
   }
 }

@@ -17,7 +17,7 @@ export function createWeather(scene: T.Scene, low: boolean) {
   noise.unpackAlignment = 1;
   noise.needsUpdate = true;
   const vertex = `varying vec3 vLocal;void main(){vLocal=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-  const fragment = `precision highp sampler3D;uniform mat4 projectionMatrix;uniform mat4 modelMatrix;uniform sampler2D uDepth;uniform vec2 uResolution;uniform mat4 uProjectionInverse;uniform mat4 uCameraWorld;uniform sampler3D uNoise;uniform mat4 uInverse;uniform float uTime;uniform float uStrength;uniform vec3 uLightRay;varying vec3 vLocal;
+  const fragment = `precision highp sampler3D;uniform mat4 projectionMatrix;uniform mat4 modelMatrix;uniform sampler2D uDepth;uniform vec2 uResolution;uniform mat4 uProjectionInverse;uniform mat4 uCameraWorld;uniform sampler3D uNoise;uniform mat4 uInverse;uniform float uTime;uniform vec3 uLightRay;varying vec3 vLocal;
  float density(vec3 p){
   vec3 q=p*vec3(2.5,2.,2.5)+vec3(uTime*.004,0.,uTime*.001);
   float f=texture(uNoise,q*.12).r*.57+texture(uNoise,q*.29+4.).r*.28+texture(uNoise,q*.67+8.).r*.15;
@@ -27,7 +27,7 @@ export function createWeather(scene: T.Scene, low: boolean) {
   float lobe=min(a,min(b,c));
   float edge=1.-smoothstep(.50,1.12,lobe+(.5-f)*1.1);
   float feather=(1.-smoothstep(.39,.5,abs(p.x)))*(1.-smoothstep(.39,.5,abs(p.y)))*(1.-smoothstep(.39,.5,abs(p.z)));
-  return smoothstep(.36,.66,f)*edge*feather*uStrength;
+  return smoothstep(.36,.66,f)*edge*feather*.76;
  }
  void main(){
   vec3 ro=(uInverse*vec4(cameraPosition,1.)).xyz,rd=normalize(vLocal-ro);vec3 inv=1./rd;vec3 a=(-.5-ro)*inv,b=(.5-ro)*inv;vec3 mn=min(a,b),mx=max(a,b);float entry=max(max(mn.x,mn.y),mn.z),exitT=min(min(mx.x,mx.y),mx.z);entry=max(0.,entry);
@@ -68,7 +68,6 @@ export function createWeather(scene: T.Scene, low: boolean) {
         uNoise: { value: noise },
         uInverse: { value: new T.Matrix4() },
         uTime: { value: 0 },
-        uStrength: { value: 1 },
         uDepth: { value: null },
         uResolution: { value: new T.Vector2() },
         uProjectionInverse: { value: new T.Matrix4() },
@@ -89,13 +88,9 @@ export function createWeather(scene: T.Scene, low: boolean) {
     scene.add(cloud);
     clouds.push(cloud);
   }
-  let rain = 0;
-  function update(time: number, storm: number) {
-    rain += (storm - rain) * 0.012;
+  function update(time: number) {
     clouds.forEach((c, i) => {
-      const m = c.material as T.ShaderMaterial;
-      m.uniforms.uTime.value = time + i * 100;
-      m.uniforms.uStrength.value = 0.76 + rain * 0.8;
+      (c.material as T.ShaderMaterial).uniforms.uTime.value = time + i * 100;
     });
   }
   function prepare(
@@ -112,7 +107,7 @@ export function createWeather(scene: T.Scene, low: boolean) {
       u.uCameraWorld.value.copy(camera.matrixWorld);
     }
   }
-  return { update, clouds, prepare };
+  return { update, prepare };
 }
 
 /** Visible runoff is derived from the same reservoir and height grid as infiltration. */
