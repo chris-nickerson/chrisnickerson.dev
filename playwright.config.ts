@@ -25,6 +25,7 @@ export default defineConfig({
       // Full Chromium in headless mode can use the GPU; the default headless shell always renders in software.
       // frames.spec.ts fails if Chromium falls back to a software renderer.
       use: { browserName: "chromium", channel: "chromium" },
+      testIgnore: "arrival-time.spec.ts",
     },
     {
       name: "webkit",
@@ -38,7 +39,15 @@ export default defineConfig({
         "journey.spec.ts",
         "rain-run.spec.ts",
         "rainbow.spec.ts",
+        "arrival-time.spec.ts",
       ],
+    },
+    {
+      // Wall-clock deadlines, run once the other projects have finished with the GPU.
+      name: "timing",
+      use: { browserName: "chromium", channel: "chromium" },
+      testMatch: "arrival-time.spec.ts",
+      dependencies: ["chromium", "webkit"],
     },
   ],
 });

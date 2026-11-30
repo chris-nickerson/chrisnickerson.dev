@@ -48,6 +48,8 @@ test("reset swings back the short way, however many turns the view has made", ()
 test("a new leg faces forward on its first frame", () => {
   const look = new LookAround();
   look.drag(1, 0.4, 0.016);
+  look.update(0, false, true);
+  assert.notDeepEqual([look.yaw, look.tilt], [0, 0]);
   look.clear();
   look.update(0, false, true);
   assert.deepEqual([look.yaw, look.tilt], [0, 0]);

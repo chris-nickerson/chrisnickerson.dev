@@ -1,0 +1,34 @@
+import { expect, test } from "@playwright/test";
+import { ready } from "./support";
+
+// The "timing" project runs this file alone, after the other browser tests, so the GPU is not shared.
+test.describe.configure({ mode: "serial" });
+
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+]) {
+  const phone = width < 600;
+  test.describe(`${width}×${height}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: phone, isMobile: phone });
+
+    test("a fly-in reaches its story within seven and a half seconds", async ({
+      page,
+    }) => {
+      await page.goto("./");
+      await ready(page);
+      for (const id of ["memory", "workshop", "dock"]) {
+        await page
+          .getByRole("button", { name: "Meet Chris", exact: true })
+          .click();
+        const start = performance.now();
+        await page.locator(`[data-visit="${id}"]`).click();
+        await expect(page.locator("#leave-place")).toBeVisible({
+          timeout: 15_000,
+        });
+        // What a visitor waits from the click: the travel veil and a guided approach of about six seconds.
+        expect(performance.now() - start, id).toBeLessThan(7500);
+      }
+    });
+  });
+}
